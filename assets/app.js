@@ -164,10 +164,12 @@
       const fist = $("input[name=fist]:checked", form);
       if (!fist) { err.textContent = "เลือกระดับความมั่นใจ 1 ถึง 5 ก่อน"; return; }
       const lines = qs.map((fs, i) => `${i + 1}. ${$("legend", fs).textContent.replace(/^\d+\.\s*/, "")}\n   ตอบ: ${$("textarea", fs).value.trim()}`);
+      const muddy = form.elements.muddy ? (form.elements.muddy.value.trim() || "-") : null;
       const summary = [
         `Exit Ticket ${form.dataset.title || unit}`,
         `ชื่อ: ${name}  รหัส: ${sid}  ห้อง: ${room || "-"}`,
         ...lines,
+        ...(muddy !== null ? [`ยังสงสัยหรือติดตรงไหน: ${muddy}`] : []),
         `ความมั่นใจ: ${fist.value}/5`,
         `ส่งเมื่อ: ${new Date().toLocaleString("th-TH")}`
       ].join("\n");
@@ -234,6 +236,66 @@
     $("[data-run=unsafe]", sp).addEventListener("click", () => run(false));
     $("[data-run=reset]", sp).addEventListener("click", () => { arr = seed(); draw(-1); out.textContent = "คืนข้อมูลเริ่มต้นแล้ว"; });
     draw(-1);
+  }
+
+  // ---------- Week 4: Array ใน Express เทียบกับตารางใน MySQL ----------
+  const ml = $("#map-lab");
+  if (ml) {
+    const seed = () => [
+      { id: 101, name: "Notebook", category: "computer", quantity: 5 },
+      { id: 102, name: "Projector", category: "display", quantity: 2 },
+      { id: 103, name: "PC", category: "computer", quantity: 10 }
+    ];
+    const S = { arr: { rows: seed(), next: 104 }, tbl: { rows: seed(), next: 104 } };
+    const OPS = {
+      all:   { http: "GET /api/equipment", js: "res.json(equipment)", sql: "SELECT * FROM equipment;" },
+      cat:   { http: "GET /api/equipment?category=computer", js: "equipment.filter(e =>\n  e.category === 'computer')", sql: "SELECT * FROM equipment\nWHERE category = 'computer';" },
+      one:   { http: "GET /api/equipment/101", js: "equipment.find(e => e.id === 101)", sql: "SELECT * FROM equipment\nWHERE id = 101;" },
+      count: { http: "GET /api/equipment/count", js: "equipment.length", sql: "SELECT COUNT(*) AS total\nFROM equipment;" },
+      add:   { http: 'POST /api/equipment\n{"name":"Speaker","category":"audio","quantity":3}', js: "equipment.push({ id: nextId++, ... })", sql: "INSERT INTO equipment (name, category, quantity)\nVALUES ('Speaker', 'audio', 3);" },
+      patch: { http: 'PATCH /api/equipment/101\n{"quantity":8}', js: "item.quantity = 8", sql: "UPDATE equipment SET quantity = 8\nWHERE id = 101;" },
+      del:   { http: "DELETE /api/equipment/102", js: "equipment.splice(index, 1)", sql: "DELETE FROM equipment\nWHERE id = 102;" },
+      restart: { http: "กด Ctrl + C แล้ว npm run dev", js: "const equipment = [ ...3 รายการตั้งต้น ]", sql: "(ไม่มีคำสั่ง ข้อมูลอยู่บนดิสก์)" }
+    };
+    const run = (op, st, isSql) => {
+      const r = st.rows; let hit = [], isNew = false, ok = true, msg = "";
+      if (op === "all") { hit = r.map(x => x.id); msg = isSql ? `${r.length} rows in set` : `200 · ${r.length} รายการ`; }
+      if (op === "cat") { hit = r.filter(x => x.category === "computer").map(x => x.id); msg = isSql ? `${hit.length} rows in set` : `200 · ${hit.length} รายการ`; }
+      if (op === "one") { const f = r.find(x => x.id === 101); ok = !!f; hit = f ? [101] : []; msg = isSql ? (f ? "1 row in set" : "Empty set") : (f ? "200 · Notebook" : "404 ไม่พบอุปกรณ์"); }
+      if (op === "count") { hit = r.map(x => x.id); msg = isSql ? `total = ${r.length}` : `200 · {"total":${r.length}}`; }
+      if (op === "add") { const id = st.next++; r.push({ id, name: "Speaker", category: "audio", quantity: 3 }); hit = [id]; isNew = true; msg = isSql ? `Query OK, 1 row affected · id ${id}` : `201 · id ${id}`; }
+      if (op === "patch") { const f = r.find(x => x.id === 101); ok = !!f; if (f) { f.quantity = 8; hit = [101]; } msg = isSql ? `Query OK, ${f ? 1 : 0} row${f ? "" : "s"} affected` : (f ? "200 · quantity 8" : "404 ไม่พบอุปกรณ์"); }
+      if (op === "del") { const i = r.findIndex(x => x.id === 102); ok = i !== -1; if (ok) r.splice(i, 1); msg = isSql ? `Query OK, ${ok ? 1 : 0} row${ok ? "" : "s"} affected` : (ok ? "200 · ลบ ID 102 แล้ว" : "404 ไม่พบอุปกรณ์"); }
+      return { hit, isNew, ok, msg };
+    };
+    const draw = (el, rows, res) => {
+      el.innerHTML = rows.length
+        ? `<div class="table-scroll"><table class="mini"><thead><tr><th>id</th><th>name</th><th>category</th><th>quantity</th></tr></thead><tbody>${rows.map(x => `<tr class="${res && res.hit.includes(x.id) ? (res.isNew ? "new" : "hit") : ""}"><td>${x.id}</td><td>${esc(x.name)}</td><td>${esc(x.category)}</td><td>${x.quantity}</td></tr>`).join("")}</tbody></table></div>`
+        : "<p>ว่าง</p>";
+    };
+    const setMsg = (el, text, ok) => { el.textContent = text; el.className = "m-msg m-" + (el.classList.contains("m-arr-msg") ? "arr" : "tbl") + "-msg " + (ok ? "ok" : "bad"); };
+    const render = (ra, rt) => { draw($(".m-arr", ml), S.arr.rows, ra); draw($(".m-tbl", ml), S.tbl.rows, rt); };
+    $$("[data-op]", ml).forEach(b => b.addEventListener("click", () => {
+      const op = b.dataset.op;
+      if (op === "reset") {
+        S.arr = { rows: seed(), next: 104 }; S.tbl = { rows: seed(), next: 104 };
+        ["m-http", "m-js", "m-sql"].forEach(c => ($("." + c, ml).textContent = "-"));
+        setMsg($(".m-arr-msg", ml), "เริ่มใหม่ทั้งหมดแล้ว", true); setMsg($(".m-tbl-msg", ml), "เริ่มใหม่ทั้งหมดแล้ว", true);
+        return render();
+      }
+      const o = OPS[op];
+      $(".m-http", ml).textContent = o.http; $(".m-js", ml).textContent = o.js; $(".m-sql", ml).textContent = o.sql;
+      if (op === "restart") {
+        S.arr = { rows: seed(), next: 104 };
+        setMsg($(".m-arr-msg", ml), "รีสตาร์ตแล้ว Array กลับเป็น 3 รายการตั้งต้น ของที่แก้ไว้หายหมด", false);
+        setMsg($(".m-tbl-msg", ml), "MySQL ไม่ได้รับผลกระทบ ข้อมูลยังอยู่ครบ", true);
+        return render();
+      }
+      const ra = run(op, S.arr, false), rt = run(op, S.tbl, true);
+      setMsg($(".m-arr-msg", ml), ra.msg, ra.ok); setMsg($(".m-tbl-msg", ml), rt.msg, rt.ok);
+      render(ra, rt);
+    }));
+    render();
   }
 
   // ---------- API จำลอง (ทำงานตามโค้ดในบทเรียน) ----------

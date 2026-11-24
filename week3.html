@@ -17,6 +17,7 @@
       <a href="week1.html">Week 1</a>
       <a href="week2.html">Week 2</a>
       <a href="week3.html" aria-current="page">Week 3</a>
+      <a href="week4.html">Week 4</a>
     </nav>
     <button class="icon-btn" type="button" data-theme-toggle>โหมดมืด</button>
   </div>
@@ -29,6 +30,7 @@
       <summary>ใน Week 3</summary>
       <ol>
         <li><a href="#goal">เป้าหมาย</a></li>
+        <li><a href="#sprint">แผน Sprint และเมื่อติดปัญหา</a></li>
         <li><a href="#ready">1. ตรวจความพร้อมและสำรองงาน</a></li>
         <li class="grp">แนวคิด</li>
         <li><a href="#crud">2. CRUD และ PATCH</a></li>
@@ -50,9 +52,9 @@
   <main class="content">
     <section class="unit-hero" id="goal">
       <div>
-        <p class="wk">Week 3</p>
+        <p class="wk">Week 3 · Sprint ทำเองได้โดยไม่มีครู</p>
         <h1>Update &amp; Delete</h1>
-        <p class="lead">ในระบบยืมคืนจริง จำนวนอุปกรณ์เปลี่ยนทุกวัน และบางชิ้นต้องเลิกใช้ สัปดาห์นี้เราเติมการแก้ไขและการลบ API ของเราจะทำได้ครบ CRUD</p>
+        <p class="lead">ในระบบยืมคืนจริง จำนวนอุปกรณ์เปลี่ยนทุกวัน และบางชิ้นต้องเลิกใช้ ใน Sprint นี้เราจะเติมการแก้ไขและการลบ จนได้ API ที่ทำงานได้ครบ CRUD หน้านี้เขียนให้อ่านแล้วทำตามได้เองทีละขั้น แม้ครูไม่อยู่ในคาบ</p>
         <div class="gain">
           <h3>ทำงานนี้แล้วจะได้อะไร</h3>
           <ul>
@@ -67,6 +69,49 @@
       <span data-mascot></span>
     </section>
 
+    <section id="sprint">
+      <div class="sprint">
+        <span class="tag-sprint">Sprint · ครูไม่อยู่สอน</span>
+        <h2>แผน Sprint 5 ชั่วโมง</h2>
+        <p>ทำตามลำดับจากบนลงล่าง จบแต่ละช่วงจะมี <strong>จุดหยุดตรวจ</strong> ให้ทดสอบและ commit ก่อนไปต่อ ห้ามข้ามจุดหยุดตรวจ เพราะงานช่วงถัดไปต่อจากช่วงก่อนหน้า</p>
+        <div class="table-scroll"><table>
+          <thead><tr><th>ช่วง</th><th>ทำอะไร</th><th>จบช่วงต้องได้</th></tr></thead>
+          <tbody>
+            <tr><td>ชั่วโมงที่ 1</td><td>อ่านแผนนี้ ทำตอนที่ 1 ตรวจความพร้อม และอ่านตอนที่ 2 แนวคิด</td><td>จุดหยุดตรวจ A: งาน Week 2 ผ่านและ commit สำรองแล้ว</td></tr>
+            <tr><td>ชั่วโมงที่ 2</td><td>ตอนที่ 3 เขียน PATCH</td><td>Server รันได้ไม่มี error</td></tr>
+            <tr><td>ชั่วโมงที่ 3</td><td>ตอนที่ 4 ทดสอบ PATCH ครบ 6 แบบ</td><td>จุดหยุดตรวจ B: PATCH ผ่านและ commit แล้ว</td></tr>
+            <tr><td>ชั่วโมงที่ 4</td><td>ตอนที่ 5 เขียนและทดสอบ DELETE</td><td>จุดหยุดตรวจ C: DELETE ผ่านและ commit แล้ว</td></tr>
+            <tr><td>ชั่วโมงที่ 5</td><td>ตอนที่ 6 API Test Challenge, อัปเดต README, ส่ง JOB.03 และ Exit Ticket</td><td>จุดหยุดตรวจ D: ส่งงานครบ</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li><strong>เสร็จก่อนเวลา</strong> ทำหัวข้อ "ลองเอง" แล้วช่วยดูงานเพื่อนข้าง ๆ โดยอธิบาย ไม่ใช่พิมพ์ให้</li>
+          <li><strong>ทำไม่ทันในคาบ</strong> ทำต่อนอกเวลา ส่ง JOB.03 ภายใน <strong>[วันที่ครูกำหนด]</strong> แต่ส่ง Exit Ticket ก่อนออกจากคาบทุกครั้ง และเขียนบอกว่าค้างอยู่ตอนไหน</li>
+          <li><strong>งานเดี่ยว</strong> ทุกคนทำใน Repository ของตัวเอง ปรึกษาเพื่อนได้ แต่ห้ามคัดลอกไฟล์ของเพื่อน</li>
+        </ul>
+        <h3>ติดปัญหา ทำตามลำดับนี้</h3>
+        <ol class="stuck">
+          <li>อ่าน error บรรทัดแรกใน Terminal หรือ message ใน Thunder Client ให้จบก่อน ส่วนใหญ่บอกสาเหตุไว้แล้ว</li>
+          <li>เปิดหัวข้อ <a href="#fix">แก้ปัญหาที่พบบ่อย</a> หาอาการที่ตรงกัน</li>
+          <li>เทียบโค้ดของตัวเองกับ <strong>server.js ฉบับเต็ม</strong> ท้ายตอนที่ 5 และลองยิง Request เดียวกันกับ <strong>API จำลอง</strong> ในตอนที่ 6 ว่าผลต่างกันตรงไหน</li>
+          <li>ถามเพื่อนข้าง ๆ ให้เพื่อนชี้จุด แต่เราเป็นคนแก้เอง</li>
+          <li>ถาม GenAI โดยใช้คำถามแบบด้านล่าง แล้วทดสอบเองทุกครั้ง (AI Work – Human Verify)</li>
+          <li>ติดเกิน <strong>15 นาที</strong> ให้จดไว้ในข้อ "ยังสงสัยหรือติดตรงไหน" ของ Exit Ticket แล้วข้ามไปทำส่วนที่ทำได้ก่อน อย่าค้างอยู่จุดเดียวทั้งคาบ</li>
+        </ol>
+        <div class="code"><div class="file">ตัวอย่างคำถาม GenAI</div><pre><code>ฉันกำลังเรียน Express 5 แบบ ES Modules
+โค้ด Route ของฉัน:
+(วางเฉพาะ Route ที่มีปัญหา)
+
+ฉันส่ง Request: PATCH /api/equipment/101 Body {"quantity":0}
+ผลที่คาดหวัง: 200 และ quantity เป็น 0
+ผลที่ได้จริง: (วางผลจาก Thunder Client)
+
+ช่วยอธิบายว่าบรรทัดไหนทำให้ผลไม่ตรง และทำไม
+ยังไม่ต้องเขียนโค้ดใหม่ทั้งหมดให้</code></pre></div>
+        <p>ถ้า AI แก้โค้ดให้ ต้องอ่านจนอธิบายได้ทุกบรรทัด และทดสอบซ้ำในตารางของตอนนั้นให้ผ่านครบก่อนใช้</p>
+      </div>
+    </section>
+
     <section id="ready">
       <h2>1. ตรวจความพร้อมและสำรองงาน</h2>
       <p>สัปดาห์นี้ต่อยอดจาก JOB.02 โดยตรง ถ้างานเดิมยังไม่ผ่าน ให้กลับไปทำ <a href="week2.html">Week 2</a> ให้เรียบร้อยก่อน ตรวจด้วย Thunder Client ว่า</p>
@@ -75,12 +120,19 @@
         <li><code>POST /api/equipment</code> ข้อมูลถูกได้ 201 ข้อมูลผิดได้ 400</li>
         <li>มีฟังก์ชัน <code>parseId</code>, <code>isNonEmptyString</code>, <code>isValidQuantity</code> และ <code>isPlainObject</code> อยู่ใน <code>server.js</code></li>
       </ul>
+      <details class="reveal"><summary>งาน Week 2 ยังไม่ผ่าน ทำอย่างไรดี</summary>
+        <p>เปิด <a href="week2.html#ws3">Week 2</a> แล้วเทียบโค้ดของตัวเองกับ server.js ฉบับเต็มของ Week 2 ทีละส่วน แก้ให้ผ่านตารางทดสอบของ Week 2 ก่อน จากนั้นค่อยกลับมาเริ่มตอนที่ 2 ถ้าติดตรงไหน ให้จดไว้ใน Exit Ticket ของสัปดาห์นี้</p>
+      </details>
       <p>จากนั้น commit สำรองงานไว้ ถ้าแก้แล้วพัง จะได้ย้อนกลับมาจุดนี้ได้</p>
       <div class="code term"><div class="file">Terminal</div><pre><code>git status
 git add .
 git commit -m "JOB.02 complete, backup before Week 3"
 git push</code></pre></div>
       <p>ผลที่คาดหวัง: หลัง push แล้วสั่ง <code>git status</code> อีกครั้งต้องขึ้น <code>nothing to commit, working tree clean</code></p>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ A</h4>
+        <p>GET ด้วย ID 101, abc และ 9999 ได้ 200, 400, 404 ตามลำดับ และหน้า Repository บน GitHub มี commit ล่าสุดเป็น <code>JOB.02 complete, backup before Week 3</code> ครบแล้วไปตอนที่ 2</p>
+      </div>
     </section>
 
     <section id="crud">
@@ -139,6 +191,18 @@ if (Object.hasOwn(body, 'quantity')) { ... }</code></pre></div>
       <div class="code" data-nocopy><pre><code><span class="cm">// ผิด: ตรวจไปแก้ไป</span>
 if (Object.hasOwn(body, 'name')) item.name = body.name.trim();
 if (!isValidQuantity(body.quantity)) return res.status(400)...  <span class="cm">// name เปลี่ยนไปแล้ว</span></code></pre></div>
+      <h3>วางโค้ดตรงไหนใน server.js</h3>
+      <p>หลังทำเสร็จทั้ง Week 3 ไฟล์ <code>server.js</code> จะเรียงจากบนลงล่างแบบนี้ ส่วนที่เป็นตัวหนาคือของใหม่สัปดาห์นี้</p>
+      <ol>
+        <li><code>import express</code>, <code>const app</code>, <code>app.use(express.json())</code></li>
+        <li>Array <code>equipment</code> และ <code>let nextId = 104;</code></li>
+        <li><strong><code>const ALLOWED_FIELDS</code></strong></li>
+        <li>ฟังก์ชันตรวจข้อมูล <code>isNonEmptyString</code>, <code>parseId</code>, <code>isValidQuantity</code>, <code>isPlainObject</code></li>
+        <li>Route GET ทั้งหมด (<code>/count</code> อยู่ก่อน <code>/:id</code>) และ Route POST</li>
+        <li><strong>Route PATCH</strong> แล้วตามด้วย <strong>Route DELETE</strong></li>
+        <li>Error handler <code>app.use((err, req, res, next) =&gt; ...)</code></li>
+        <li><code>app.listen(...)</code> อยู่ล่างสุดเสมอ</li>
+      </ol>
       <h3>โค้ด PATCH</h3>
       <p>เพิ่มรายการฟิลด์ที่อนุญาตไว้ใต้ <code>let nextId = 104;</code></p>
       <div class="code"><div class="file">server.js</div><pre><code>const ALLOWED_FIELDS = ['name', 'category', 'quantity'];</code></pre></div>
@@ -188,6 +252,7 @@ if (!isValidQuantity(body.quantity)) return res.status(400)...  <span class="cm"
   res.json(item);
 });</code></pre></div>
       <p><code>Object.keys(body)</code> ให้รายชื่อฟิลด์ที่ส่งมาทั้งหมด เช่น <code>['quantity']</code> เราใช้ตรวจว่าว่างไหม และมีฟิลด์นอกรายการ <code>ALLOWED_FIELDS</code> หรือไม่ ถ้าส่ง <code>{"id":999}</code> มาจะติดตรงนี้ ID จึงแก้ไม่ได้</p>
+      <p>บันทึกไฟล์แล้วดู Terminal ผลที่คาดหวังคือขึ้น <code>Server running at http://localhost:3000</code> อีกครั้งโดยไม่มีข้อความสีแดง ถ้ามี error ให้ดูชื่อไฟล์และเลขบรรทัดที่ Terminal บอก ส่วนใหญ่เกิดจากวงเล็บปีกกาไม่ครบ</p>
     </section>
 
     <section id="test-patch">
@@ -206,6 +271,14 @@ if (!isValidQuantity(body.quantity)) return res.status(400)...  <span class="cm"
         </tbody>
       </table></div>
       <p>ทุกครั้งที่ได้ 400 ให้ GET <code>/api/equipment/101</code> ยืนยันว่าข้อมูลไม่เปลี่ยน</p>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ B</h4>
+        <p>ผลตรงกับตารางครบทั้ง 6 แบบ และข้อมูลไม่เปลี่ยนเมื่อได้ 400 แล้ว commit</p>
+        <div class="code term"><pre><code>git add .
+git commit -m "Week 3: PATCH with validation"
+git push</code></pre></div>
+        <p>ยังไม่ผ่านบางข้อ ให้ดูหัวข้อแก้ปัญหาที่พบบ่อย หรือทำตามลำดับ "ติดปัญหา" ในแผน Sprint ก่อนไปตอนที่ 5</p>
+      </div>
     </section>
 
     <section id="delete">
@@ -243,6 +316,25 @@ if (!isValidQuantity(body.quantity)) return res.status(400)...  <span class="cm"
         <p>ลบ 102 แล้ว ID ที่เหลือคือ 101 กับ 103 ปล่อยให้เว้นช่องไว้แบบนั้น และ <code>nextId</code> ยังเป็นค่าเดิม เพราะ ID ใช้ระบุตัวตน ถ้าเรียงใหม่ ใบยืมที่อ้าง ID 103 ไว้จะชี้ไปผิดชิ้น</p>
       </div>
       <div class="chao"><span data-mascot></span><div><p class="who">เฉาก๊วยสงสัย</p><p>ประกาศ <code>equipment</code> ด้วย <code>const</code> แล้วทำไมยัง <code>splice()</code> ได้ ? เพราะ <code>const</code> แค่ห้ามเอา Array ใหม่มาแทน แต่ไม่ได้ห้ามเพิ่มหรือลบของข้างใน</p></div></div>
+      <h3>ทดสอบ DELETE</h3>
+      <p>รีสตาร์ต Server ก่อน (กด Ctrl + C แล้ว <code>npm run dev</code>) จากนั้นใน Thunder Client เลือก Method เป็น <strong>DELETE</strong> ไม่ต้องใส่ Body</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Request</th><th>ผลที่คาดหวัง</th></tr></thead>
+        <tbody>
+          <tr><td><span class="m delete">DELETE</span> <code>/api/equipment/103</code></td><td><span class="s ok">200</span> และ <code>deleted</code> เป็น PC</td></tr>
+          <tr><td><span class="m delete">DELETE</span> <code>/api/equipment/103</code> ซ้ำ</td><td><span class="s bad">404</span></td></tr>
+          <tr><td><span class="m delete">DELETE</span> <code>/api/equipment/9999</code></td><td><span class="s bad">404</span> และ GET <code>/api/equipment</code> ต้องยังมี 101 กับ 102 ครบ</td></tr>
+          <tr><td><span class="m delete">DELETE</span> <code>/api/equipment/abc</code></td><td><span class="s bad">400</span></td></tr>
+          <tr><td><span class="m post">POST</span> อุปกรณ์ใหม่ 1 รายการ</td><td><span class="s ok">201</span> และได้ id 104 ไม่ใช่ 103</td></tr>
+        </tbody>
+      </table></div>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ C</h4>
+        <p>ผลตรงกับตารางครบ โดยเฉพาะ DELETE 9999 ต้องไม่ทำให้อุปกรณ์ตัวไหนหายไป แล้ว commit</p>
+        <div class="code term"><pre><code>git add .
+git commit -m "Week 3: DELETE"
+git push</code></pre></div>
+      </div>
       <details class="reveal"><summary>ดู server.js ฉบับเต็มของ Week 3</summary>
       <div class="code"><div class="file">server.js</div><pre><code>import express from 'express';
 
@@ -430,7 +522,11 @@ app.listen(PORT, () =&gt; {
     <section id="challenge">
       <span class="stage-label">ทดสอบ</span>
       <h2>6. API Test Challenge</h2>
-      <p>รีสตาร์ต Server ก่อนเริ่ม ให้ข้อมูลกลับเป็น 3 รายการตั้งต้น แล้วทดสอบตามลำดับ <strong>ห้ามรีสตาร์ตระหว่างทดสอบ</strong> เพราะแต่ละข้อขึ้นกับผลของข้อก่อนหน้า</p>
+      <p>รีสตาร์ต Server ก่อนเริ่ม (กด Ctrl + C แล้ว <code>npm run dev</code>) ให้ข้อมูลกลับเป็น 3 รายการตั้งต้น แล้วทดสอบตามลำดับ <strong>ห้ามรีสตาร์ตระหว่างทดสอบ</strong> เพราะแต่ละข้อขึ้นกับผลของข้อก่อนหน้า</p>
+      <div class="box warn">
+        <h4>ระหว่างทดสอบ ห้ามกดบันทึก server.js</h4>
+        <p><code>npm run dev</code> ใช้ <code>node --watch</code> บันทึกไฟล์เมื่อไหร่ Server จะรีสตาร์ตเองทันที ข้อมูลจะกลับเป็น 3 รายการ แล้วผลข้อ 5 และ 6 จะไม่ตรง ถ้าเผลอบันทึก ให้เริ่มข้อ 1 ใหม่</p>
+      </div>
       <div class="table-scroll"><table>
         <thead><tr><th>ลำดับ</th><th>การทดสอบ</th><th>ผลที่คาดหวัง</th></tr></thead>
         <tbody>
@@ -529,7 +625,17 @@ app.listen(PORT, () =&gt; {
         </table></div>
         <p>ใช้ GenAI ช่วยได้ตามหลัก AI Work – Human Verify ก่อนส่งให้อธิบายได้ว่าทำไมโค้ดตรวจทุกฟิลด์ก่อนเปลี่ยนข้อมูล และทำไมต้องตรวจ <code>index === -1</code></p>
       </div>
-      <p>สัปดาห์ถัดไปเราจะติดตั้ง MySQL Server และใช้ MySQL CLI โดยไม่ใช้ XAMPP เพื่อแก้ปัญหาข้อมูลหายเมื่อรีสตาร์ต</p>
+      <h3>เพิ่ม 2 แถวนี้ในตาราง Endpoint ของ README</h3>
+      <div class="code"><div class="file">README.md</div><pre><code>| PATCH | /api/equipment/:id | แก้บางฟิลด์ (name, category, quantity) ตอบ 200/400/404 |
+| DELETE | /api/equipment/:id | ลบอุปกรณ์ ตอบ 200/400/404 |</code></pre></div>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ D: ก่อนส่งงาน</h4>
+        <p>push ครั้งสุดท้ายแล้ว เปิดหน้า Repository บน GitHub ดูว่า README มีครบ CRUD และ <code>server.js</code> บน GitHub มี <code>app.patch</code> กับ <code>app.delete</code> จากนั้นส่งลิงก์ Repository และภาพทดสอบตามช่องทางที่ครูกำหนด แล้วทำ Exit Ticket</p>
+        <div class="code term"><pre><code>git add .
+git commit -m "JOB.03 update and delete"
+git push</code></pre></div>
+      </div>
+      <p>สัปดาห์ถัดไปเราจะติดตั้ง MySQL Server และใช้ MySQL CLI โดยไม่ใช้ XAMPP เพื่อแก้ปัญหาข้อมูลหายเมื่อรีสตาร์ต ดูได้ที่ <a href="week4.html">Week 4</a></p>
     </section>
 
     <section id="fix">
@@ -542,6 +648,12 @@ app.listen(PORT, () =&gt; {
         <p>โค้ดตรวจไปแก้ไป ให้ย้ายบรรทัดที่เปลี่ยนค่า <code>item.name = ...</code> ทั้งหมดลงไปไว้หลังการตรวจทุกฟิลด์</p></details>
       <details class="reveal"><summary>DELETE ID ที่ไม่มีแล้วอุปกรณ์ตัวสุดท้ายหายไป</summary>
         <p>ไม่ได้ตรวจ <code>index === -1</code> ก่อน <code>splice()</code> ลองกล่องทดลองในหัวข้อที่ 5 แล้วเพิ่มเงื่อนไขตอบ 404</p></details>
+      <details class="reveal"><summary>ทดสอบอยู่ดี ๆ ข้อมูลกลับเป็น 3 รายการตั้งต้น</summary>
+        <p>เผลอบันทึกไฟล์ระหว่างทดสอบ <code>node --watch</code> จึงรีสตาร์ต Server ข้อมูลใน Array จึงหายไป เป็นเรื่องปกติของการเก็บข้อมูลในหน่วยความจำ ให้เริ่มทดสอบใหม่ตั้งแต่ข้อแรก</p></details>
+      <details class="reveal"><summary>DELETE แล้วได้ 400 Body ต้องเป็น JSON Object หรือผลแปลก ๆ</summary>
+        <p>ตรวจว่าใน Thunder Client เลือก Method เป็น DELETE จริง ไม่ได้ค้างเป็น PATCH จาก Request ก่อนหน้า วิธีที่ปลอดภัยคือกด New Request ใหม่สำหรับแต่ละกรณี</p></details>
+      <details class="reveal"><summary>git push ไม่ผ่าน ขึ้น rejected หรือ fetch first</summary>
+        <p>มี commit บน GitHub ที่เครื่องนี้ยังไม่มี มักเกิดเมื่อแก้ README บนเว็บ GitHub หรือทำงานจากหลายเครื่อง ให้สั่ง <code>git pull</code> ก่อนแล้วค่อย <code>git push</code> ถ้า pull แล้วขึ้น conflict ให้จดไว้ใน Exit Ticket แล้วส่งลิงก์งานเท่าที่ push ได้</p></details>
       <details class="reveal"><summary>Object.hasOwn is not a function</summary>
         <p>Node.js เก่าเกินไป ตรวจด้วย <code>node -v</code> ต้องเป็นรุ่น LTS ปัจจุบัน ถ้าต่ำกว่า 16.9 ให้ติดตั้ง Node.js รุ่น LTS ใหม่</p></details>
       <details class="reveal"><summary>อยากย้อนโค้ดกลับไปตอนเริ่ม Week 3</summary>
@@ -583,6 +695,10 @@ app.listen(PORT, () =&gt; {
           <p class="hint box" hidden>แนวคำตอบ: ไม่ควรเปลี่ยนเลย ต้องตอบ 400 และคงข้อมูลเดิมทั้งหมด เพราะคำขอนี้ไม่ถูกต้องทั้งชุด ถ้าเปลี่ยนบางส่วน ข้อมูลในระบบจะไม่ตรงกับที่ผู้ใช้ตั้งใจ</p>
         </fieldset>
         <fieldset>
+          <legend>ยังสงสัยหรือติดตรงไหน (ไม่บังคับ ครูจะอ่านแล้วตอบในคาบถัดไป)</legend>
+          <textarea name="muddy" rows="2"></textarea>
+        </fieldset>
+        <fieldset>
           <legend>มั่นใจแค่ไหนว่าทำ JOB.03 เองได้ (1 = ยังไม่ได้เลย, 5 = สอนเพื่อนได้)</legend>
           <div class="fist">
             <label><input type="radio" name="fist" value="1"> 1</label>
@@ -600,7 +716,7 @@ app.listen(PORT, () =&gt; {
 
     <nav class="next" aria-label="บทถัดไป">
       <a href="week2.html"><small>บทก่อนหน้า</small>Week 2 Building Smarter APIs</a>
-      <a href="index.html"><small>กลับ</small>หน้าแรก</a>
+      <a href="week4.html"><small>บทถัดไป</small>Week 4 Data That Stays</a>
     </nav>
   </main>
 </div>

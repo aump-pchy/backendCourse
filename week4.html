@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 4 Data That Stays | Backend Learning Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Prompt:wght@300;400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="home" href="index.html"><span data-mascot></span>Backend Learning Hub</a>
+    <nav class="weeknav" aria-label="สัปดาห์">
+      <a href="week1.html">Week 1</a>
+      <a href="week2.html">Week 2</a>
+      <a href="week3.html">Week 3</a>
+      <a href="week4.html" aria-current="page">Week 4</a>
+    </nav>
+    <button class="icon-btn" type="button" data-theme-toggle>โหมดมืด</button>
+  </div>
+  <div class="readbar"></div>
+</header>
+
+<div class="wrap unit-layout">
+  <nav class="toc" aria-label="สารบัญ Week 4">
+    <details open>
+      <summary>ใน Week 4</summary>
+      <ol>
+        <li><a href="#goal">เป้าหมาย</a></li>
+        <li><a href="#plan">แผนคาบและเมื่อติดปัญหา</a></li>
+        <li><a href="#ready">1. ตรวจความพร้อม</a></li>
+        <li class="grp">แนวคิด</li>
+        <li><a href="#why">2. ทำไมต้องมีฐานข้อมูล</a></li>
+        <li class="grp">ลงมือทำ</li>
+        <li><a href="#install">3. ติดตั้ง MySQL Server</a></li>
+        <li><a href="#cli">4. ใช้ MySQL CLI</a></li>
+        <li><a href="#ext">5. ต่อ VS Code</a></li>
+        <li><a href="#table">6. Workshop สร้างตาราง</a></li>
+        <li><a href="#sql">7. Workshop SQL คู่กับ API</a></li>
+        <li class="grp">ทดสอบและส่งงาน</li>
+        <li><a href="#stay">ข้อมูลยังอยู่ไหม</a></li>
+        <li><a href="#check">ตรวจผล</a></li>
+        <li><a href="#try">ลองเอง</a></li>
+        <li><a href="#job">JOB.04 ส่งงาน</a></li>
+        <li><a href="#fix">แก้ปัญหาที่พบบ่อย</a></li>
+        <li><a href="#exit">Exit Ticket</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main class="content">
+    <section class="unit-hero" id="goal">
+      <div>
+        <p class="wk">Week 4 · ติดตั้งพร้อมกันในคาบ</p>
+        <h1>Data That Stays</h1>
+        <p class="lead">Week 2 และ 3 เราเห็นแล้วว่ารีสตาร์ต Server เมื่อไหร่ อุปกรณ์ที่เพิ่มไปหายหมด สัปดาห์นี้เราติดตั้ง MySQL แล้วย้ายข้อมูลอุปกรณ์ไปเก็บในตาราง ที่ปิดเครื่องแล้วเปิดใหม่ข้อมูลก็ยังอยู่</p>
+        <div class="gain">
+          <h3>ทำงานนี้แล้วจะได้อะไร</h3>
+          <ul>
+            <li>มี MySQL Server ที่รันบนเครื่องตัวเอง โดยไม่ต้องใช้ XAMPP</li>
+            <li>ใช้ MySQL CLI สร้างฐานข้อมูลและผู้ใช้ได้ ซึ่งเป็นวิธีเดียวกับการทำงานบน Server จริง</li>
+            <li>สร้างตาราง equipment ที่ตรวจข้อมูลผิดได้เอง เช่น quantity ติดลบ</li>
+            <li>เขียน SQL ที่ทำงานเหมือน API แต่ละ Endpoint ที่เราเขียนมา 3 สัปดาห์ ซึ่งสัปดาห์หน้าจะเอาไปใส่ใน Express</li>
+          </ul>
+        </div>
+        <div class="box note">
+          <h4>สัปดาห์นี้ยังไม่แก้ server.js</h4>
+          <p>API ของเรายังเก็บข้อมูลใน Array เหมือนเดิม สัปดาห์นี้ฝึกฐานข้อมูลอย่างเดียวให้คล่องก่อน แล้ว Week 5 ค่อยเชื่อม Express เข้ากับ MySQL</p>
+        </div>
+        <div class="flowline" aria-label="ลำดับการเรียน"><span>เป้าหมาย</span><span>แนวคิด</span><span>ลงมือทำ</span><span>ทดสอบ</span><span>ตรวจผล</span><span>ลองเอง</span><span>ส่งงาน</span></div>
+      </div>
+      <span data-mascot></span>
+    </section>
+
+    <section id="plan">
+      <div class="sprint">
+        <span class="tag-sprint">แผนคาบ 5 ชั่วโมง · ทำตามเองได้</span>
+        <h2>แผนคาบ</h2>
+        <p>สัปดาห์นี้ติดตั้งพร้อมกันในคาบ ถ้าขาดเรียนหรือตามไม่ทัน ทำตามหน้านี้ทีละตอนได้เอง จบแต่ละช่วงมี <strong>จุดหยุดตรวจ</strong> ห้ามข้าม เพราะตอนต่อไปใช้ของจากตอนก่อนหน้า</p>
+        <div class="box warn">
+          <h4>เริ่มดาวน์โหลดตั้งแต่นาทีแรก</h4>
+          <p>ไฟล์ติดตั้ง MySQL ใหญ่หลายร้อย MB ถ้าทั้งห้องโหลดพร้อมกันจะช้า ให้เปิด <a href="#install">ตอนที่ 3</a> แล้วกดดาวน์โหลดก่อน ระหว่างรอค่อยกลับมาอ่านตอนที่ 1 และ 2</p>
+        </div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>ช่วง</th><th>ทำอะไร</th><th>จบช่วงต้องได้</th></tr></thead>
+          <tbody>
+            <tr><td>ชั่วโมงที่ 1</td><td>เริ่มดาวน์โหลด แล้วทำตอนที่ 1 และอ่านตอนที่ 2</td><td>ไฟล์ติดตั้งโหลดเสร็จ งาน JOB.03 push แล้ว</td></tr>
+            <tr><td>ชั่วโมงที่ 2</td><td>ตอนที่ 3 ติดตั้งและตั้งค่า PATH</td><td>จุดหยุดตรวจ A: <code>mysql --version</code> ขึ้นเลขเวอร์ชัน</td></tr>
+            <tr><td>ชั่วโมงที่ 3</td><td>ตอนที่ 4 CLI และตอนที่ 5 VS Code</td><td>จุดหยุดตรวจ B: เข้าด้วยผู้ใช้ lab ได้ทั้ง CLI และ VS Code</td></tr>
+            <tr><td>ชั่วโมงที่ 4</td><td>ตอนที่ 6 สร้างตาราง และตอนที่ 7 ฝึก SQL</td><td>จุดหยุดตรวจ C: ตาราง equipment มี 3 แถว และ SQL ทำงานตามตาราง</td></tr>
+            <tr><td>ชั่วโมงที่ 5</td><td>พิสูจน์ว่าข้อมูลไม่หาย ส่ง JOB.04 และ Exit Ticket</td><td>จุดหยุดตรวจ D: push โฟลเดอร์ database แล้ว</td></tr>
+          </tbody>
+        </table></div>
+        <h3>ติดปัญหา ทำตามลำดับนี้</h3>
+        <ol class="stuck">
+          <li>อ่าน ERROR ที่ MySQL บอกให้จบก่อน เลขหลัง ERROR เช่น 1046 หรือ 1064 บอกชนิดปัญหาไว้แล้ว</li>
+          <li>เปิด <a href="#fix">แก้ปัญหาที่พบบ่อย</a> หาเลข ERROR หรืออาการที่ตรงกัน</li>
+          <li>เทียบคำสั่งของตัวเองกับในบทเรียนทีละตัวอักษร โดยเฉพาะ <code>;</code> ท้ายคำสั่ง และ <code>' '</code> ครอบข้อความ</li>
+          <li>ถามเพื่อนข้าง ๆ ให้เพื่อนชี้จุด แต่เราเป็นคนแก้เอง</li>
+          <li>ถาม GenAI ตามตัวอย่างด้านล่าง แล้วรันทดสอบเองทุกครั้ง (AI Work – Human Verify)</li>
+          <li>ติดเกิน <strong>15 นาที</strong> ให้จดไว้ใน Exit Ticket ข้อ "ยังสงสัยหรือติดตรงไหน" แล้วข้ามไปทำส่วนที่ทำได้ ถ้าติดตั้งไม่ผ่าน ให้แจ้งครูหรือเพื่อนที่ติดตั้งได้แล้วช่วยดู</li>
+        </ol>
+        <div class="code"><div class="file">ตัวอย่างคำถาม GenAI</div><pre><code>ฉันใช้ MySQL 8.4 ผ่าน MySQL CLI บน (Windows หรือ macOS)
+คำสั่งที่รัน:
+(วางคำสั่ง SQL)
+
+ผลที่ได้:
+(วางข้อความ ERROR ทั้งบรรทัด)
+
+ช่วยอธิบายว่าผิดตรงไหนและทำไม
+บอกวิธีตรวจด้วยตัวเองก่อน ยังไม่ต้องเขียนคำสั่งใหม่ให้</code></pre></div>
+      </div>
+    </section>
+
+    <section id="ready">
+      <h2>1. ตรวจความพร้อม</h2>
+      <p>ตรวจว่างาน JOB.03 push ขึ้น GitHub แล้ว เพราะสัปดาห์นี้จะเพิ่มโฟลเดอร์ใหม่ใน Repository เดิม</p>
+      <div class="code term"><div class="file">Terminal (ในโฟลเดอร์ equipment-api)</div><pre><code>git status</code></pre></div>
+      <p>ผลที่คาดหวัง: <code>nothing to commit, working tree clean</code> ถ้ายังมีไฟล์ค้าง ให้ commit และ push ก่อน</p>
+      <details class="reveal"><summary>JOB.03 ยังไม่เสร็จ ทำอย่างไรดี</summary>
+        <p>สัปดาห์นี้ไม่ได้แก้ <code>server.js</code> จึงทำ Week 4 ไปก่อนได้ แต่ให้นัดเวลากลับไปทำ <a href="week3.html">Week 3</a> ให้เสร็จก่อน Week 5 เพราะ Week 5 จะเปลี่ยน PATCH และ DELETE ให้ใช้ฐานข้อมูล ถ้ายังไม่มีโค้ดส่วนนี้จะต่อยอดไม่ได้</p>
+      </details>
+    </section>
+
+    <section id="why">
+      <span class="stage-label">แนวคิด</span>
+      <h2>2. ทำไมต้องมีฐานข้อมูล</h2>
+      <p>Array <code>equipment</code> อยู่ใน <strong>หน่วยความจำ (RAM)</strong> ของโปรแกรม Node.js เมื่อโปรแกรมหยุด หน่วยความจำส่วนนั้นถูกคืนให้ระบบ ข้อมูลจึงหายไป ส่วน <strong>ฐานข้อมูล</strong> เขียนข้อมูลลงดิสก์ ปิดโปรแกรมหรือปิดเครื่องแล้วข้อมูลก็ยังอยู่</p>
+      <h3>MySQL ทำงานแบบ Client และ Server</h3>
+      <p>เหมือนกับ API ที่เราเขียน คือมี Server รอรับคำขอ และ Client เป็นฝ่ายส่งคำขอ</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th></th><th>API ของเรา</th><th>MySQL</th></tr></thead>
+        <tbody>
+          <tr><td>Server</td><td>Express</td><td>MySQL Server</td></tr>
+          <tr><td>รอฟังที่พอร์ต</td><td><code>3000</code></td><td><code>3306</code></td></tr>
+          <tr><td>Client</td><td>Thunder Client, เบราว์เซอร์</td><td>MySQL CLI, VS Code และสัปดาห์หน้าคือ Express ของเรา</td></tr>
+          <tr><td>ภาษาที่ใช้ขอ</td><td>HTTP Request</td><td>คำสั่ง SQL</td></tr>
+        </tbody>
+      </table></div>
+      <p>เราจึง <strong>ไม่ต้องลง XAMPP</strong> เพราะ XAMPP รวม Apache และ PHP มาด้วย ซึ่งไม่ได้ใช้ Express ของเราทำหน้าที่ Web Server อยู่แล้ว ลงแค่ MySQL Server ตัวเดียวพอ</p>
+      <h3>ฐานข้อมูล ตาราง แถว คอลัมน์</h3>
+      <p>MySQL Server เครื่องหนึ่งมีได้หลาย <strong>ฐานข้อมูล (Database)</strong> แต่ละฐานข้อมูลมีหลาย <strong>ตาราง (Table)</strong> ตารางหนึ่งเก็บข้อมูลเรื่องเดียว ของเราคือ <code>equipment_db</code> มีตาราง <code>equipment</code></p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Array ใน Express</th><th>ตารางใน MySQL</th></tr></thead>
+        <tbody>
+          <tr><td>Array <code>equipment</code> ทั้งก้อน</td><td>ตาราง <code>equipment</code></td></tr>
+          <tr><td>Object 1 ชิ้น เช่น <code>{ id: 101, name: 'Notebook', ... }</code></td><td><strong>แถว (Row)</strong> 1 แถว</td></tr>
+          <tr><td>ชื่อ key เช่น <code>name</code>, <code>quantity</code></td><td><strong>คอลัมน์ (Column)</strong></td></tr>
+          <tr><td><code>let nextId = 104</code></td><td><code>AUTO_INCREMENT</code> ออกเลข id ให้เอง</td></tr>
+          <tr><td>ฟังก์ชัน <code>isValidQuantity()</code></td><td>เงื่อนไข <code>CHECK (quantity &gt;= 0)</code> ในตาราง</td></tr>
+        </tbody>
+      </table></div>
+      <h3>กดดูว่า API แต่ละตัวตรงกับ SQL อะไร</h3>
+      <p>กดปุ่มทีละอัน แล้วลองกด <strong>รีสตาร์ต Server</strong> ดูว่า Array กับตารางต่างกันอย่างไร</p>
+      <div class="lab" id="map-lab">
+        <div class="ops">
+          <button type="button" class="btn ghost" data-op="all">ดูทั้งหมด</button>
+          <button type="button" class="btn ghost" data-op="cat">กรอง computer</button>
+          <button type="button" class="btn ghost" data-op="one">ดู ID 101</button>
+          <button type="button" class="btn ghost" data-op="count">นับรายการ</button>
+          <button type="button" class="btn ghost" data-op="add">เพิ่ม Speaker</button>
+          <button type="button" class="btn ghost" data-op="patch">แก้ 101 เป็น 8</button>
+          <button type="button" class="btn ghost" data-op="del">ลบ 102</button>
+          <button type="button" class="btn" data-op="restart">รีสตาร์ต Server</button>
+          <button type="button" class="btn ghost" data-op="reset">เริ่มใหม่ทั้งหมด</button>
+        </div>
+        <div class="map3">
+          <div><small>Request</small><div class="out m-http">-</div></div>
+          <div><small>โค้ด Array ใน Express</small><div class="out m-js">-</div></div>
+          <div><small>คำสั่ง SQL ใน MySQL</small><div class="out m-sql">-</div></div>
+        </div>
+        <div class="map2">
+          <div><h4>Array ใน Express (RAM)</h4><p class="m-msg m-arr-msg" aria-live="polite">กดปุ่มด้านบนเพื่อเริ่ม</p><div class="m-arr"></div></div>
+          <div><h4>ตาราง equipment ใน MySQL (ดิสก์)</h4><p class="m-msg m-tbl-msg" aria-live="polite">&nbsp;</p><div class="m-tbl"></div></div>
+        </div>
+      </div>
+      <ul class="qc">
+        <li data-correct="b" data-why="ข้อมูลในตารางถูกเขียนลงดิสก์ จึงยังอยู่แม้ Express จะรีสตาร์ต">
+          <p class="q">เพิ่ม Speaker แล้วรีสตาร์ต Server ข้อมูลอยู่ที่ไหนบ้าง</p>
+          <button type="button" data-a="a">อยู่ทั้งใน Array และในตาราง</button>
+          <button type="button" data-a="b">อยู่ในตารางเท่านั้น</button>
+        </li>
+        <li data-correct="a" data-why="MySQL Server รอฟังที่พอร์ต 3306 ส่วน 3000 เป็นของ Express">
+          <p class="q">MySQL Server รอรับคำขอที่พอร์ตใด</p>
+          <button type="button" data-a="a">3306</button>
+          <button type="button" data-a="b">3000</button>
+        </li>
+      </ul>
+    </section>
+
+    <section id="install">
+      <span class="stage-label">ลงมือทำ</span>
+      <h2>3. ติดตั้ง MySQL Server</h2>
+      <p>ใช้ <strong>MySQL Community Server 8.4 LTS</strong> (LTS คือรุ่นที่ได้รับการดูแลระยะยาว) ดาวน์โหลดจาก <a href="https://dev.mysql.com/downloads/mysql/" target="_blank" rel="noopener">dev.mysql.com/downloads/mysql</a> เลือกเวอร์ชันที่ขึ้นต้นด้วย 8.4 ตอนกดดาวน์โหลดเว็บจะชวน Login ให้กด <strong>No thanks, just start my download</strong></p>
+      <div class="box warn">
+        <h4>ตั้งรหัส root ตามที่ครูกำหนด และจำให้ได้</h4>
+        <p>ระหว่างติดตั้งจะให้ตั้งรหัสผ่านของผู้ใช้ <code>root</code> ซึ่งเป็นผู้ดูแลสูงสุดของ MySQL ให้ใช้รหัสตามที่ครูกำหนด ถ้าลืมรหัสนี้ การลบแล้วติดตั้งใหม่ไม่ช่วย เพราะรหัสเก็บอยู่ในข้อมูลที่ยังไม่ถูกลบ ต้องแจ้งครู</p>
+      </div>
+      <div class="tabs" data-remember="os">
+        <div role="tablist" aria-label="ระบบปฏิบัติการ">
+          <button role="tab" data-tab="win" aria-controls="inst-win" id="t-inst-win">Windows</button>
+          <button role="tab" data-tab="mac" aria-controls="inst-mac" id="t-inst-mac">macOS</button>
+        </div>
+        <div role="tabpanel" id="inst-win" aria-labelledby="t-inst-win">
+          <ol class="steps">
+            <li><span class="t">ดาวน์โหลด</span>เลือก Operating System เป็น <strong>Microsoft Windows</strong> แล้วดาวน์โหลดไฟล์ <strong>Windows (x86, 64-bit), MSI Installer</strong></li>
+            <li><span class="t">ติดตั้ง</span>เปิดไฟล์ <code>.msi</code> กด Next ยอมรับข้อตกลง เลือก <strong>Typical</strong> แล้วกด Install เมื่อเสร็จให้ติ๊ก <strong>Run MySQL Configurator</strong> แล้วกด Finish</li>
+            <li><span class="t">ตั้งค่าใน MySQL Configurator</span>
+              <ul>
+                <li><strong>Data Directory</strong> ใช้ค่าเดิม</li>
+                <li><strong>Type and Networking</strong> Config Type เลือก Development Computer พอร์ตใช้ <code>3306</code> ตามค่าเดิม</li>
+                <li><strong>Accounts and Roles</strong> ใส่รหัส root ตามที่ครูกำหนด 2 ช่อง</li>
+                <li><strong>Windows Service</strong> ติ๊กให้ติดตั้งเป็น Windows Service ชื่อ <code>MySQL84</code> และติ๊ก Start the MySQL Server at System Startup</li>
+                <li><strong>Server File Permissions</strong> และ <strong>Sample Databases</strong> ใช้ค่าเดิม ไม่ต้องติ๊กฐานข้อมูลตัวอย่าง</li>
+                <li><strong>Apply Configuration</strong> กด Execute รอจนทุกข้อขึ้นเครื่องหมายถูก แล้วกด Next และ Finish</li>
+              </ul></li>
+            <li><span class="t">เพิ่ม PATH ให้ Terminal รู้จักคำสั่ง mysql</span>กดปุ่ม Start พิมพ์ค้นหา <strong>environment variables</strong> เลือก Edit the system environment variables → ปุ่ม Environment Variables → ในกล่อง <strong>System variables</strong> เลือก <code>Path</code> → Edit → New แล้ววาง
+              <div class="code"><div class="file">Path</div><pre><code>C:\Program Files\MySQL\MySQL Server 8.4\bin</code></pre></div>
+              กด OK ทุกหน้าต่าง ถ้าเครื่องไม่ให้แก้ System variables เพราะไม่ใช่ผู้ดูแลเครื่อง ให้เพิ่มที่ <code>Path</code> ในกล่อง User variables ด้านบนแทน</li>
+            <li><span class="t">ปิด VS Code ทั้งหมดแล้วเปิดใหม่</span>Terminal จะอ่านค่า PATH ใหม่ตอนเปิดเท่านั้น</li>
+          </ol>
+        </div>
+        <div role="tabpanel" id="inst-mac" aria-labelledby="t-inst-mac" hidden>
+          <ol class="steps">
+            <li><span class="t">ดูชิปของเครื่อง</span>เมนู Apple → About This Mac ถ้าช่อง Chip เป็น Apple M1 ขึ้นไปให้ใช้ <strong>ARM, 64-bit</strong> ถ้าเป็น Intel ให้ใช้ <strong>x86, 64-bit</strong></li>
+            <li><span class="t">ดาวน์โหลด</span>เลือก Operating System เป็น <strong>macOS</strong> แล้วดาวน์โหลดไฟล์ <strong>DMG Archive</strong> ให้ตรงกับชิป</li>
+            <li><span class="t">ติดตั้ง</span>เปิดไฟล์ <code>.dmg</code> แล้วเปิดไฟล์ <code>.pkg</code> ข้างใน กด Continue จนถึงหน้า Configuration เลือก <strong>Use Strong Password Encryption</strong> แล้วใส่รหัส root ตามที่ครูกำหนด กด Finish</li>
+            <li><span class="t">เปิด MySQL Server</span>เปิด System Settings เลื่อนแถบซ้ายลงล่างสุดจะเจอ <strong>MySQL</strong> ตรวจว่าขึ้นสถานะกำลังทำงาน (สีเขียว) ถ้ายังไม่ทำงานให้กด Start และติ๊กให้เริ่มทำงานตอนเปิดเครื่อง</li>
+            <li><span class="t">เพิ่ม PATH ให้ Terminal รู้จักคำสั่ง mysql</span>
+              <div class="code term"><div class="file">Terminal</div><pre><code>echo 'export PATH="/usr/local/mysql/bin:$PATH"' &gt;&gt; ~/.zshrc
+source ~/.zshrc</code></pre></div>
+              ทำครั้งเดียวต่อเครื่อง ถ้ารันซ้ำจะเพิ่มบรรทัดซ้ำในไฟล์ ไม่ทำให้เสียหายแต่ไม่จำเป็น</li>
+          </ol>
+        </div>
+      </div>
+      <p>เปิด Terminal ใน VS Code แล้วตรวจ</p>
+      <div class="code term"><div class="file">Terminal</div><pre><code>mysql --version</code></pre></div>
+      <p>ผลที่คาดหวัง: ขึ้นบรรทัดที่มี <code>Ver 8.4</code> เช่น <code>mysql  Ver 8.4.x for Win64 on x86_64</code></p>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ A</h4>
+        <p><code>mysql --version</code> ขึ้นเลข 8.4 ถ้าขึ้นว่าไม่รู้จักคำสั่ง ให้ดูหัวข้อแก้ปัญหา "mysql is not recognized" ก่อนไปต่อ</p>
+      </div>
+    </section>
+
+    <section id="cli">
+      <h2>4. ใช้ MySQL CLI</h2>
+      <p>CLI (Command Line Interface) คือการสั่งงานด้วยการพิมพ์คำสั่ง Server จริงในที่ทำงานส่วนใหญ่ไม่มีหน้าจอให้คลิก จึงต้องใช้ CLI เป็น วิชานี้ใช้ CLI กับงานจัดการ เช่น สร้างฐานข้อมูล สร้างผู้ใช้ และรันไฟล์ SQL</p>
+      <ol class="steps">
+        <li><span class="t">เข้าสู่ระบบด้วย root</span>
+          <div class="code term"><div class="file">Terminal</div><pre><code>mysql -u root -p</code></pre></div>
+          <code>-u</code> คือชื่อผู้ใช้ <code>-p</code> ให้ถามรหัสผ่าน พิมพ์รหัส root แล้วกด Enter <strong>ตอนพิมพ์จะไม่เห็นตัวอักษรขึ้น</strong> เป็นเรื่องปกติ ผลที่คาดหวังคือขึ้น <code>mysql&gt;</code> รอรับคำสั่ง</li>
+        <li><span class="t">สร้างฐานข้อมูลและผู้ใช้สำหรับโปรเจกต์</span>พิมพ์ทีละคำสั่ง ทุกคำสั่งต้องจบด้วย <code>;</code>
+          <div class="code"><div class="file">mysql&gt; (เข้าด้วย root)</div><pre><code>CREATE DATABASE equipment_db
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+
+CREATE USER 'lab'@'localhost' IDENTIFIED BY 'Lab@1234';
+
+GRANT ALL PRIVILEGES ON equipment_db.* TO 'lab'@'localhost';
+
+SHOW DATABASES;</code></pre></div>
+          ผลที่คาดหวัง: แต่ละคำสั่งขึ้น <code>Query OK</code> และ <code>SHOW DATABASES</code> มี <code>equipment_db</code> อยู่ในรายการ</li>
+        <li><span class="t">ออกแล้วเข้าใหม่ด้วยผู้ใช้ lab</span>
+          <div class="code"><div class="file">mysql&gt;</div><pre><code>EXIT;</code></pre></div>
+          <div class="code term"><div class="file">Terminal</div><pre><code>mysql -u lab -p equipment_db</code></pre></div>
+          ใส่รหัส <code>Lab@1234</code> คำว่า <code>equipment_db</code> ท้ายคำสั่งคือเลือกฐานข้อมูลที่จะใช้ทันที</li>
+      </ol>
+      <div class="table-scroll"><table>
+        <thead><tr><th>คำ</th><th>ความหมาย</th></tr></thead>
+        <tbody>
+          <tr><td><code>utf8mb4</code></td><td>ชุดตัวอักษรที่เก็บได้ทั้งภาษาไทยและอีโมจิ</td></tr>
+          <tr><td><code>utf8mb4_0900_ai_ci</code></td><td>กติกาการเปรียบเทียบ <code>ci</code> คือไม่สนตัวพิมพ์เล็กใหญ่ ค้น <code>Computer</code> ก็เจอ <code>computer</code> เหมือนที่เราใช้ <code>toLowerCase()</code> ใน Week 2</td></tr>
+          <tr><td><code>'lab'@'localhost'</code></td><td>ผู้ใช้ชื่อ lab ที่เข้าได้จากเครื่องนี้เท่านั้น</td></tr>
+          <tr><td><code>GRANT ... ON equipment_db.*</code></td><td>ให้สิทธิ์ทุกอย่าง แต่เฉพาะในฐานข้อมูล equipment_db</td></tr>
+        </tbody>
+      </table></div>
+      <div class="box">
+        <h4>ทำไมโปรเจกต์ไม่ใช้ root</h4>
+        <p>root ทำได้ทุกอย่างกับทุกฐานข้อมูลในเครื่อง ถ้าโปรแกรมของเรามีช่องโหว่ คนร้ายจะได้สิทธิ์ทั้งหมดไปด้วย ผู้ใช้ <code>lab</code> แตะได้แค่ <code>equipment_db</code> ความเสียหายจึงจำกัดอยู่ที่เดียว หลักนี้เรียกว่า <strong>Least Privilege</strong> ลองให้ lab อ่านข้อมูลผู้ใช้ของระบบดู จะได้ <code>ERROR 1142 ... command denied</code></p>
+      </div>
+      <div class="box warn">
+        <h4>Lab@1234 เป็นรหัสสำหรับฝึกในห้องเท่านั้น</h4>
+        <p>สัปดาห์หน้ารหัสนี้จะไปอยู่ในไฟล์ <code>.env</code> ซึ่ง <code>.gitignore</code> กันไว้แล้วตั้งแต่ Week 1 ห้ามพิมพ์รหัสผ่านลงในไฟล์ที่ push ขึ้น GitHub และห้ามใช้รหัสง่ายแบบนี้กับระบบจริง</p>
+      </div>
+      <h3>คำสั่ง CLI ที่ใช้บ่อย</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>คำสั่ง</th><th>ทำอะไร</th></tr></thead>
+        <tbody>
+          <tr><td><code>SHOW DATABASES;</code></td><td>ดูฐานข้อมูลที่ผู้ใช้นี้เห็น</td></tr>
+          <tr><td><code>USE equipment_db;</code></td><td>เลือกฐานข้อมูลที่จะทำงาน</td></tr>
+          <tr><td><code>SHOW TABLES;</code></td><td>ดูตารางในฐานข้อมูลที่เลือก</td></tr>
+          <tr><td><code>DESCRIBE equipment;</code></td><td>ดูโครงสร้างของตาราง</td></tr>
+          <tr><td><code>EXIT;</code></td><td>ออกจาก MySQL CLI กลับไปที่ Terminal</td></tr>
+        </tbody>
+      </table></div>
+      <div class="chao"><span data-mascot></span><div><p class="who">เฉาก๊วยบอก</p><p>ถ้ากด Enter แล้วขึ้น <code>-&gt;</code> แทน <code>mysql&gt;</code> แปลว่า MySQL ยังรอให้คำสั่งจบ เพราะเราลืม <code>;</code> ให้พิมพ์ <code>;</code> แล้วกด Enter อีกครั้ง</p></div></div>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ B (ส่วนแรก)</h4>
+        <p><code>mysql -u lab -p equipment_db</code> เข้าได้ และ <code>SHOW DATABASES;</code> เห็น <code>equipment_db</code></p>
+      </div>
+    </section>
+
+    <section id="ext">
+      <h2>5. ต่อ VS Code</h2>
+      <p>เขียน SQL ในไฟล์ใน VS Code สะดวกกว่าพิมพ์ใน CLI ทีละบรรทัด เพราะแก้ไขง่าย บันทึกไว้ส่งงานได้ และเห็นผลเป็นตาราง</p>
+      <ol class="steps">
+        <li><span class="t">ติดตั้ง Extension</span>เปิด Extensions (Ctrl/Cmd + Shift + X) ค้นหา <strong>Database Client</strong> เลือกตัวที่ผู้พัฒนาชื่อ <strong>Weijan Chen</strong> แล้วกด Install จะมีไอคอนรูปฐานข้อมูลเพิ่มที่แถบซ้าย</li>
+        <li><span class="t">สร้างการเชื่อมต่อ</span>กดไอคอนฐานข้อมูล → ปุ่ม <strong>+</strong> (Create Connection) แล้วกรอก
+          <div class="table-scroll"><table>
+            <thead><tr><th>ช่อง</th><th>ค่า</th></tr></thead>
+            <tbody>
+              <tr><td>Server Type</td><td>MySQL</td></tr>
+              <tr><td>Host</td><td><code>127.0.0.1</code></td></tr>
+              <tr><td>Port</td><td><code>3306</code></td></tr>
+              <tr><td>Username</td><td><code>lab</code></td></tr>
+              <tr><td>Password</td><td><code>Lab@1234</code></td></tr>
+              <tr><td>Database</td><td><code>equipment_db</code></td></tr>
+            </tbody>
+          </table></div>
+          กด Connect ผลที่คาดหวังคือเห็น <code>equipment_db</code> ในรายการ</li>
+        <li><span class="t">ใช้งานกับไฟล์ SQL</span>เปิดไฟล์ <code>.sql</code> ในโปรเจกต์ (สร้างในตอนที่ 6) จะมีปุ่ม <strong>Run</strong> ขึ้นเหนือแต่ละคำสั่ง หรือเลือกคำสั่งแล้วกด Ctrl/Cmd + Enter ผลจะแสดงเป็นตารางในแท็บใหม่</li>
+      </ol>
+      <p><code>127.0.0.1</code> คือที่อยู่ของเครื่องตัวเอง ความหมายเดียวกับ <code>localhost</code> สัปดาห์หน้า Express ก็จะต่อด้วยค่าชุดเดียวกันนี้</p>
+      <details class="reveal"><summary>Extension ใช้ไม่ได้ ทำอย่างไรดี</summary>
+        <p>ทุกอย่างในสัปดาห์นี้ทำได้ด้วย MySQL CLI อย่างเดียว ให้ทำงานต่อด้วย CLI แล้วจดปัญหาไว้ใน Exit Ticket การส่งงานใช้ภาพผลจาก CLI ได้</p>
+      </details>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ B</h4>
+        <p>เข้าด้วยผู้ใช้ lab ได้ทั้งใน CLI และใน VS Code</p>
+      </div>
+    </section>
+
+    <section id="table">
+      <h2>6. Workshop สร้างตาราง equipment</h2>
+      <p>เราจะเขียนคำสั่งสร้างตารางเก็บไว้ในไฟล์ใน Repository เดิม ใครโคลนโปรเจกต์ไปก็สร้างตารางได้เหมือนกันทุกเครื่อง และถ้าข้อมูลเลอะจากการทดลอง รันไฟล์นี้ซ้ำก็กลับไปเริ่มต้นใหม่ได้</p>
+      <p>ในโฟลเดอร์ <code>equipment-api</code> สร้างโฟลเดอร์ <code>database</code> แล้วสร้างไฟล์ <code>schema.sql</code></p>
+      <div class="code"><div class="file">database/schema.sql</div><pre><code>-- schema.sql : สร้างตาราง equipment พร้อมข้อมูลตั้งต้น
+-- คำเตือน: รันซ้ำเมื่อไหร่ ข้อมูลเดิมในตาราง equipment จะถูกลบทั้งหมด
+
+DROP TABLE IF EXISTS equipment;
+
+CREATE TABLE equipment (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  name       VARCHAR(100) NOT NULL,
+  category   VARCHAR(50)  NOT NULL,
+  quantity   INT NOT NULL DEFAULT 0 CHECK (quantity &gt;= 0),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO equipment (id, name, category, quantity) VALUES
+  (101, 'Notebook',  'computer', 5),
+  (102, 'Projector', 'display',  2),
+  (103, 'PC',        'computer', 10);
+
+SELECT id, name, category, quantity FROM equipment;</code></pre></div>
+      <h3>แต่ละคำหมายถึงอะไร</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>คำ</th><th>ความหมาย</th><th>เทียบกับ Express</th></tr></thead>
+        <tbody>
+          <tr><td><code>INT</code></td><td>จำนวนเต็ม</td><td>ตัวเลขใน JavaScript</td></tr>
+          <tr><td><code>VARCHAR(100)</code></td><td>ข้อความยาวไม่เกิน 100 ตัวอักษร</td><td>String</td></tr>
+          <tr><td><code>PRIMARY KEY</code></td><td>คอลัมน์ที่ห้ามซ้ำ ใช้ระบุแต่ละแถว</td><td><code>id</code> ที่ใช้ใน <code>/:id</code></td></tr>
+          <tr><td><code>AUTO_INCREMENT</code></td><td>ออกเลข id ให้เองต่อจากค่ามากที่สุด</td><td><code>nextId++</code></td></tr>
+          <tr><td><code>NOT NULL</code></td><td>ห้ามเว้นว่าง</td><td><code>isNonEmptyString()</code></td></tr>
+          <tr><td><code>DEFAULT 0</code></td><td>ไม่ส่งค่ามาให้ใช้ 0</td><td>-</td></tr>
+          <tr><td><code>CHECK (quantity &gt;= 0)</code></td><td>ปฏิเสธค่าติดลบ</td><td><code>isValidQuantity()</code></td></tr>
+          <tr><td><code>TIMESTAMP DEFAULT CURRENT_TIMESTAMP</code></td><td>บันทึกเวลาที่เพิ่มแถวให้เอง</td><td>ไม่มีใน Array</td></tr>
+        </tbody>
+      </table></div>
+      <p>เราใส่ id 101 ถึง 103 เองเพื่อให้ตรงกับข้อมูลใน Array หลังจากนี้ <code>AUTO_INCREMENT</code> จะออกเลขต่อเป็น 104 เหมือน <code>nextId</code></p>
+      <h3>รันไฟล์ด้วย CLI</h3>
+      <p>เปิด Terminal ที่โฟลเดอร์ <code>equipment-api</code> (ใน VS Code คือ Terminal ที่เปิดมากับโปรเจกต์) แล้วเข้า MySQL</p>
+      <div class="code term"><div class="file">Terminal (ในโฟลเดอร์ equipment-api)</div><pre><code>mysql -u lab -p equipment_db</code></pre></div>
+      <div class="code"><div class="file">mysql&gt;</div><pre><code>source database/schema.sql;
+DESCRIBE equipment;</code></pre></div>
+      <p>ผลที่คาดหวัง: แสดงตาราง 3 แถว คือ Notebook, Projector และ PC จากนั้น <code>DESCRIBE</code> แสดง 5 คอลัมน์ คอลัมน์ <code>id</code> มี Key เป็น <code>PRI</code> และ Extra เป็น <code>auto_increment</code></p>
+      <div class="box">
+        <h4>source คืออะไร</h4>
+        <p><code>source</code> สั่งให้ MySQL CLI อ่านคำสั่งจากไฟล์แล้วรันทีละคำสั่ง พาธของไฟล์นับจากโฟลเดอร์ที่เราเปิด <code>mysql</code> ถ้าเปิดจากโฟลเดอร์อื่นจะหาไฟล์ไม่เจอ ใช้ <code>/</code> ได้ทั้ง Windows และ macOS</p>
+      </div>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ C (ส่วนแรก)</h4>
+        <p><code>SELECT * FROM equipment;</code> ได้ 3 แถว และรัน <code>source database/schema.sql;</code> ซ้ำได้โดยไม่มี ERROR</p>
+      </div>
+    </section>
+
+    <section id="sql">
+      <h2>7. Workshop SQL คู่กับ API</h2>
+      <p>สร้างไฟล์ <code>database/practice.sql</code> แล้วเขียนตามทีละหัวข้อ รันทีละคำสั่งใน VS Code หรือพิมพ์ใน CLI ก็ได้ ทุกหัวข้อจะบอกว่าตรงกับ Endpoint ไหนของเรา</p>
+
+      <h3>อ่านข้อมูลด้วย SELECT (เหมือน GET)</h3>
+      <div class="code"><div class="file">database/practice.sql</div><pre><code>-- GET /api/equipment
+SELECT * FROM equipment;
+
+-- GET /api/equipment?category=computer
+SELECT * FROM equipment WHERE category = 'computer';
+
+-- GET /api/equipment/101
+SELECT * FROM equipment WHERE id = 101;
+
+-- GET /api/equipment/count
+SELECT COUNT(*) AS total FROM equipment;</code></pre></div>
+      <ul>
+        <li><code>*</code> คือทุกคอลัมน์ ถ้าต้องการบางคอลัมน์ให้ระบุชื่อ เช่น <code>SELECT name, quantity FROM equipment;</code></li>
+        <li><code>WHERE</code> คือเงื่อนไข ทำหน้าที่เหมือน <code>filter()</code> และ <code>find()</code></li>
+        <li><code>COUNT(*)</code> นับจำนวนแถว เหมือน <code>equipment.length</code> ส่วน <code>AS total</code> ตั้งชื่อคอลัมน์ผลลัพธ์</li>
+        <li>ข้อความใน SQL ครอบด้วย <code>' '</code> ส่วนตัวเลขไม่ต้องครอบ</li>
+      </ul>
+      <p>ผลที่คาดหวัง: กรอง computer ได้ 2 แถว (101 และ 103), ID 101 ได้ Notebook และนับได้ <code>total</code> เป็น 3</p>
+      <details class="reveal"><summary>SELECT แบบอื่นที่ใช้บ่อย</summary>
+        <div class="code"><pre><code>SELECT * FROM equipment WHERE name LIKE '%note%';        -- ชื่อมีคำว่า note
+SELECT name, quantity FROM equipment ORDER BY quantity DESC; -- เรียงจากมากไปน้อย
+SELECT * FROM equipment WHERE quantity &lt; 5;              -- เหลือน้อยกว่า 5</code></pre></div>
+        <p><code>%</code> ใน <code>LIKE</code> แทนตัวอักษรอะไรก็ได้กี่ตัวก็ได้ ทำงานคล้าย <code>includes()</code></p>
+      </details>
+
+      <h3>เพิ่มข้อมูลด้วย INSERT (เหมือน POST)</h3>
+      <div class="code"><div class="file">database/practice.sql</div><pre><code>-- POST /api/equipment
+INSERT INTO equipment (name, category, quantity)
+VALUES ('Speaker', 'audio', 3);
+
+SELECT * FROM equipment;</code></pre></div>
+      <p>ไม่ต้องใส่ <code>id</code> และ <code>created_at</code> เพราะ MySQL เติมให้เอง ผลที่คาดหวัง: <code>Query OK, 1 row affected</code> และ Speaker ได้ id <code>104</code></p>
+
+      <h3>แก้ข้อมูลด้วย UPDATE (เหมือน PATCH)</h3>
+      <div class="code"><div class="file">database/practice.sql</div><pre><code>-- PATCH /api/equipment/101  Body {"quantity":8}
+UPDATE equipment SET quantity = 8 WHERE id = 101;
+
+SELECT * FROM equipment WHERE id = 101;</code></pre></div>
+      <p>เหมือน PATCH คือแก้เฉพาะคอลัมน์ที่อยู่หลัง <code>SET</code> คอลัมน์อื่นคงค่าเดิม ผลที่คาดหวัง: Notebook มี quantity เป็น 8 ถ้าจะแก้หลายคอลัมน์ให้คั่นด้วยจุลภาค เช่น <code>SET name = 'Notebook Pro', quantity = 8</code></p>
+
+      <h3>ลบข้อมูลด้วย DELETE</h3>
+      <div class="code"><div class="file">database/practice.sql</div><pre><code>-- ตรวจก่อนว่า WHERE นี้เลือกแถวที่ต้องการจริง
+SELECT * FROM equipment WHERE id = 102;
+
+-- DELETE /api/equipment/102
+DELETE FROM equipment WHERE id = 102;
+
+-- นับใหม่ ต้องได้ 3 (เริ่ม 3 เพิ่ม 1 ลบ 1)
+SELECT COUNT(*) AS total FROM equipment;</code></pre></div>
+      <div class="box bad">
+        <h4>UPDATE และ DELETE ต้องมี WHERE ทุกครั้ง</h4>
+        <p><code>DELETE FROM equipment;</code> ที่ไม่มี WHERE จะลบ <strong>ทุกแถว</strong> และ <code>UPDATE equipment SET quantity = 0;</code> จะเปลี่ยน <strong>ทุกชิ้น</strong> MySQL ไม่ถามยืนยันและย้อนกลับไม่ได้ ให้เขียน <code>SELECT</code> ด้วย WHERE เดียวกันก่อนเสมอ เห็นว่าได้แถวที่ต้องการจริงแล้วค่อยเปลี่ยนเป็น UPDATE หรือ DELETE ถ้าพลาดไปแล้ว รัน <code>source database/schema.sql;</code> เพื่อเริ่มใหม่</p>
+      </div>
+      <p>หาแถวที่ไม่มีอยู่ เช่น <code>DELETE FROM equipment WHERE id = 9999;</code> MySQL ไม่แจ้ง ERROR แต่ขึ้น <code>0 rows affected</code> สัปดาห์หน้าเราจะใช้ตัวเลขนี้ตัดสินใจตอบ 404 แทนการตรวจ <code>index === -1</code></p>
+
+      <h3>ฐานข้อมูลตรวจข้อมูลให้ด้วย</h3>
+      <p>ลองเพิ่มอุปกรณ์ที่ quantity ติดลบ</p>
+      <div class="code"><div class="file">mysql&gt;</div><pre><code>INSERT INTO equipment (name, category, quantity) VALUES ('Mic', 'audio', -1);</code></pre></div>
+      <p>ผลที่คาดหวัง: <code>ERROR 3819 (HY000): Check constraint 'equipment_chk_1' is violated.</code> และไม่มีแถวใหม่เพิ่มเข้าไป</p>
+      <div class="chao"><span data-mascot></span><div><p class="who">เฉาก๊วยสงสัย</p><p>ตารางกันค่าติดลบได้เองแล้ว ยังต้องเขียน Validation ใน Express อีกไหม ? ต้องเขียน เพราะ Express บอกผู้ใช้ได้ชัดด้วย 400 และ message ภาษาไทย ส่วน CHECK เป็นด่านสุดท้ายกันไว้ ถ้าโค้ดเราพลาดหรือมีคนแก้ข้อมูลตรง ๆ ข้อมูลผิดก็ยังเข้าตารางไม่ได้</p></div></div>
+      <h3>สรุป HTTP คู่กับ SQL</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>Request</th><th>Array (Week 1–3)</th><th>SQL (Week 5 เป็นต้นไป)</th></tr></thead>
+        <tbody>
+          <tr><td><span class="m get">GET</span> <code>/api/equipment</code></td><td><code>equipment</code></td><td><code>SELECT * FROM equipment</code></td></tr>
+          <tr><td><span class="m get">GET</span> <code>?category=computer</code></td><td><code>filter()</code></td><td><code>WHERE category = 'computer'</code></td></tr>
+          <tr><td><span class="m get">GET</span> <code>/count</code></td><td><code>equipment.length</code></td><td><code>SELECT COUNT(*) AS total</code></td></tr>
+          <tr><td><span class="m get">GET</span> <code>/:id</code></td><td><code>find()</code></td><td><code>WHERE id = 101</code></td></tr>
+          <tr><td><span class="m post">POST</span></td><td><code>push()</code> และ <code>nextId++</code></td><td><code>INSERT INTO</code> และ <code>AUTO_INCREMENT</code></td></tr>
+          <tr><td><span class="m patch">PATCH</span></td><td>แก้ค่าใน Object</td><td><code>UPDATE ... SET ... WHERE</code></td></tr>
+          <tr><td><span class="m delete">DELETE</span></td><td><code>findIndex()</code> และ <code>splice()</code></td><td><code>DELETE FROM ... WHERE</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ C</h4>
+        <p>ผลของ SELECT, INSERT, UPDATE และ DELETE ตรงกับที่บอกไว้ใต้แต่ละหัวข้อ และเพิ่ม quantity ติดลบแล้วได้ ERROR 3819</p>
+      </div>
+    </section>
+
+    <section id="stay">
+      <span class="stage-label">ทดสอบ</span>
+      <h2>ข้อมูลยังอยู่ไหม</h2>
+      <p>นี่คือเหตุผลทั้งหมดที่เรามาใช้ฐานข้อมูล ให้พิสูจน์ด้วยตัวเอง</p>
+      <ol class="steps">
+        <li><span class="t">ออกจาก MySQL</span>พิมพ์ <code>EXIT;</code></li>
+        <li><span class="t">ปิด VS Code ทั้งหมด</span>ถ้ามีเวลา ลองรีสตาร์ตเครื่องด้วย</li>
+        <li><span class="t">เข้าใหม่แล้วดูข้อมูล</span>
+          <div class="code term"><div class="file">Terminal</div><pre><code>mysql -u lab -p equipment_db</code></pre></div>
+          <div class="code"><div class="file">mysql&gt;</div><pre><code>SELECT id, name, quantity FROM equipment;</code></pre></div></li>
+      </ol>
+      <p>ผลที่คาดหวัง: ยังเห็น Speaker (104) และ Notebook ที่ quantity เป็น 8 ส่วน Projector (102) ยังถูกลบอยู่ ต่างจาก Array ที่รีสตาร์ตแล้วกลับเป็นค่าตั้งต้นทุกครั้ง</p>
+    </section>
+
+    <section id="check">
+      <span class="stage-label">ตรวจผล</span>
+      <h2>ตรวจผล</h2>
+      <p>ติ๊กเมื่อทำได้จริงบนเครื่องตัวเอง ความคืบหน้าจะแสดงที่หน้าแรก</p>
+      <div class="progress" data-progress="week4"><span></span></div>
+      <ul class="checklist" data-checklist="week4">
+        <li><input type="checkbox" id="w4c1"><label for="w4c1"><code>mysql --version</code> ขึ้นเลข 8.4</label></li>
+        <li><input type="checkbox" id="w4c2"><label for="w4c2">เข้าด้วย root ได้ และสร้าง <code>equipment_db</code> กับผู้ใช้ <code>lab</code> แล้ว</label></li>
+        <li><input type="checkbox" id="w4c3"><label for="w4c3"><code>mysql -u lab -p equipment_db</code> เข้าได้</label></li>
+        <li><input type="checkbox" id="w4c4"><label for="w4c4">Database Client ใน VS Code เชื่อมต่อด้วยผู้ใช้ lab ได้ (หรือแจ้งปัญหาไว้ใน Exit Ticket)</label></li>
+        <li><input type="checkbox" id="w4c5"><label for="w4c5"><code>source database/schema.sql;</code> ได้ 3 แถว และ <code>DESCRIBE</code> ตรงตามบทเรียน</label></li>
+        <li><input type="checkbox" id="w4c6"><label for="w4c6">SELECT, INSERT, UPDATE และ DELETE ได้ผลตรงตามที่คาดหวัง และ Speaker ได้ id 104</label></li>
+        <li><input type="checkbox" id="w4c7"><label for="w4c7">เพิ่ม quantity ติดลบแล้วได้ ERROR 3819</label></li>
+        <li><input type="checkbox" id="w4c8"><label for="w4c8">EXIT แล้วเข้าใหม่ ข้อมูลที่แก้ไว้ยังอยู่</label></li>
+        <li><input type="checkbox" id="w4c9"><label for="w4c9">โฟลเดอร์ <code>database</code> และ README ใหม่ push ขึ้น GitHub แล้ว</label></li>
+      </ul>
+    </section>
+
+    <section id="try">
+      <span class="stage-label">ลองเอง</span>
+      <h2>ลองเอง</h2>
+      <ol>
+        <li>Week 1 เราบอกว่า <code>equipment.length</code> นับจำนวนรายการ ไม่ใช่ผลรวม quantity ลองรัน <code>SELECT COUNT(*) AS total, SUM(quantity) AS total_units FROM equipment;</code> แล้วอธิบายว่าสองคอลัมน์ต่างกันอย่างไร</li>
+        <li>เพิ่มอุปกรณ์ 1 ชิ้นแล้วลบทิ้ง จากนั้นเพิ่มอีกชิ้น ได้ id อะไร ทำไมไม่ใช้เลขเดิมที่ว่างไป</li>
+        <li>ลอง <code>SELECT * FROM equipment WHERE category = 'COMPUTER';</code> ด้วยตัวพิมพ์ใหญ่ ได้ผลไหม เพราะอะไร</li>
+        <li>ลองเพิ่มอุปกรณ์โดยไม่ใส่ <code>name</code> จะได้ ERROR อะไร ตรงกับคำไหนในคำสั่ง CREATE TABLE</li>
+      </ol>
+      <p>ทดลองเสร็จแล้วรัน <code>source database/schema.sql;</code> เพื่อคืนข้อมูลตั้งต้น</p>
+    </section>
+
+    <section id="job">
+      <span class="stage-label">ส่งงาน</span>
+      <h2>JOB.04 ส่งงาน</h2>
+      <div class="job">
+        <div class="head"><h3>JOB.04 Equipment Database</h3><span class="pts">20 คะแนน</span></div>
+        <p>ติดตั้ง MySQL สร้างฐานข้อมูลและตาราง equipment แล้วเขียน SQL ที่ทำงานเหมือน API ทุก Endpoint เก็บไว้ใน Repository เดิม</p>
+        <h4>ไฟล์ที่ต้องมีใน Repository</h4>
+        <ul>
+          <li><code>database/schema.sql</code> ตามตอนที่ 6 รันซ้ำได้โดยไม่มี ERROR</li>
+          <li><code>database/practice.sql</code> มี SQL ครบ 9 ข้อตามตารางด้านล่าง แต่ละข้อมีคอมเมนต์บอกเลขข้อ เช่น <code>-- ข้อ 1</code></li>
+        </ul>
+        <p>เริ่มจาก <code>source database/schema.sql;</code> ก่อน แล้วรันข้อ 1 ถึง 9 ตามลำดับ ผลต้องตรงกับคอลัมน์ขวา</p>
+        <div class="table-scroll"><table>
+          <thead><tr><th>ข้อ</th><th>SQL ที่ต้องเขียน</th><th>ผลที่คาดหวัง</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>แสดงอุปกรณ์ทั้งหมด</td><td>3 แถว</td></tr>
+            <tr><td>2</td><td>แสดงเฉพาะ category เป็น computer</td><td>101 และ 103</td></tr>
+            <tr><td>3</td><td>แสดงอุปกรณ์ id 101</td><td>Notebook</td></tr>
+            <tr><td>4</td><td>นับจำนวนรายการ ตั้งชื่อคอลัมน์ว่า total</td><td>total = 3</td></tr>
+            <tr><td>5</td><td>เพิ่ม Speaker ประเภท audio จำนวน 3 แล้วแสดงทั้งตาราง</td><td>4 แถว Speaker ได้ id 104</td></tr>
+            <tr><td>6</td><td>แก้ quantity ของ id 101 เป็น 8 แล้วแสดงแถวนั้น</td><td>Notebook quantity 8</td></tr>
+            <tr><td>7</td><td>SELECT แถว id 102 ก่อน แล้วลบ id 102</td><td>1 row affected</td></tr>
+            <tr><td>8</td><td>นับจำนวนรายการอีกครั้ง</td><td>total = 3</td></tr>
+            <tr><td>9</td><td>แสดง COUNT และ SUM(quantity) ในคำสั่งเดียว ตั้งชื่อ total และ total_units</td><td>total = 3, total_units = 21</td></tr>
+          </tbody>
+        </table></div>
+        <h4>หลักฐานที่ต้องส่ง</h4>
+        <ul>
+          <li>ลิงก์ Repository เดิมที่ push โฟลเดอร์ <code>database</code> แล้ว</li>
+          <li>ภาพ <code>mysql --version</code> และภาพเข้าสู่ระบบด้วยผู้ใช้ lab</li>
+          <li>ภาพผล <code>DESCRIBE equipment;</code></li>
+          <li>ภาพผลข้อ 5, 8 และ 9</li>
+          <li>ภาพ ERROR 3819 เมื่อเพิ่ม quantity ติดลบ</li>
+          <li>ภาพพิสูจน์ว่าข้อมูลไม่หาย: EXIT แล้วเข้าใหม่ยังเห็น Speaker</li>
+        </ul>
+        <div class="table-scroll"><table>
+          <thead><tr><th>เกณฑ์</th><th class="num">คะแนน</th></tr></thead>
+          <tbody>
+            <tr><td>ติดตั้งและเชื่อมต่อด้วยผู้ใช้ lab</td><td class="num">4</td></tr>
+            <tr><td>schema.sql ถูกต้องและรันซ้ำได้</td><td class="num">6</td></tr>
+            <tr><td>practice.sql ครบ 9 ข้อและผลถูกต้อง</td><td class="num">6</td></tr>
+            <tr><td>หลักฐาน README และ Git</td><td class="num">4</td></tr>
+          </tbody>
+          <tfoot><tr><td>รวม</td><td class="num">20</td></tr></tfoot>
+        </table></div>
+        <p>ใช้ GenAI ช่วยได้ตามหลัก AI Work – Human Verify ก่อนส่งให้อธิบายได้ว่าแต่ละคำสั่งตรงกับ Endpoint ไหน และทำไม UPDATE กับ DELETE ต้องมี WHERE</p>
+      </div>
+      <h3>เพิ่มหัวข้อนี้ท้าย README</h3>
+      <div class="code"><div class="file">README.md</div><pre><code>## ฐานข้อมูล
+
+- ใช้ MySQL 8.4 ฐานข้อมูลชื่อ equipment_db
+- สร้างตารางพร้อมข้อมูลตั้งต้น: เปิด Terminal ที่โฟลเดอร์โปรเจกต์ แล้วรัน
+
+mysql -u lab -p equipment_db
+
+จากนั้นพิมพ์ source database/schema.sql;
+
+- ตัวอย่าง SQL ที่ตรงกับแต่ละ Endpoint อยู่ใน database/practice.sql</code></pre></div>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ D: ก่อนส่งงาน</h4>
+        <p>ตรวจว่าไม่มีรหัสผ่านอยู่ในไฟล์ที่จะ push แล้ว commit จากนั้นเปิดหน้า Repository บน GitHub ดูว่ามีโฟลเดอร์ <code>database</code> และ README มีหัวข้อฐานข้อมูล แล้วส่งลิงก์และภาพตามช่องทางที่ครูกำหนด แล้วทำ Exit Ticket</p>
+        <div class="code term"><pre><code>git add .
+git commit -m "JOB.04 equipment database"
+git push</code></pre></div>
+      </div>
+      <p>สัปดาห์หน้าเราจะติดตั้ง <code>mysql2</code> ให้ Express ส่ง SQL เหล่านี้ไปที่ MySQL ได้เอง และเริ่มใช้ <code>async</code> กับ <code>await</code> เพราะการรอคำตอบจากฐานข้อมูลต้องใช้เวลา</p>
+    </section>
+
+    <section id="fix">
+      <h2>แก้ปัญหาที่พบบ่อย</h2>
+      <details class="reveal"><summary>'mysql' is not recognized หรือ command not found: mysql</summary>
+        <p>Terminal ยังไม่รู้จักคำสั่ง ให้ทำขั้นตอนเพิ่ม PATH ในตอนที่ 3 ให้ตรงกับเครื่องของตัวเอง แล้ว <strong>ปิด VS Code ทั้งหมดแล้วเปิดใหม่</strong> บน Windows ตรวจว่าพาธที่วางตรงกับโฟลเดอร์จริง โดยเปิด <code>C:\Program Files\MySQL</code> ดูว่าชื่อโฟลเดอร์เป็น <code>MySQL Server 8.4</code></p></details>
+      <details class="reveal"><summary>Can't connect to MySQL server on 'localhost'</summary>
+        <p>MySQL Server ไม่ได้ทำงานอยู่ Windows: กดปุ่ม Start พิมพ์ <strong>Services</strong> หา <code>MySQL84</code> คลิกขวาแล้วเลือก Start / macOS: System Settings → MySQL → กด Start</p></details>
+      <details class="reveal"><summary>ตอนติดตั้งบอกว่าพอร์ต 3306 ถูกใช้อยู่</summary>
+        <p>มักเกิดจากเครื่องเคยลง XAMPP แล้ว MySQL หรือ MariaDB ของ XAMPP ยังทำงานอยู่ เปิด XAMPP Control Panel แล้วกด Stop ที่แถว MySQL และเอาติ๊กให้เริ่มอัตโนมัติออก แล้วติดตั้งต่อ</p></details>
+      <details class="reveal"><summary>ERROR 1045 Access denied for user</summary>
+        <p>ชื่อผู้ใช้หรือรหัสผ่านผิด ถ้าเป็นผู้ใช้ lab ให้เข้าด้วย root แล้วรันคำสั่งสร้างผู้ใช้และ GRANT ในตอนที่ 4 ใหม่ ถ้าลืมรหัส root ให้แจ้งครู</p></details>
+      <details class="reveal"><summary>กด Enter แล้วขึ้น -&gt; ไม่ทำงาน</summary>
+        <p>ลืม <code>;</code> ท้ายคำสั่ง ให้พิมพ์ <code>;</code> แล้วกด Enter ถ้าเผลอพิมพ์ผิดไปแล้วอยากยกเลิกคำสั่งนั้น พิมพ์ <code>\c</code> แล้วกด Enter</p></details>
+      <details class="reveal"><summary>ERROR 1046 No database selected</summary>
+        <p>ยังไม่ได้เลือกฐานข้อมูล รัน <code>USE equipment_db;</code> หรือเข้าด้วย <code>mysql -u lab -p equipment_db</code> ที่มีชื่อฐานข้อมูลต่อท้าย</p></details>
+      <details class="reveal"><summary>ERROR 1064 You have an error in your SQL syntax</summary>
+        <p>สะกดคำสั่งผิด ลืมปิด <code>' '</code> หรือลืมจุลภาค ดูคำที่ MySQL บอกหลังคำว่า <code>near</code> แล้วตรวจรอบ ๆ จุดนั้น</p></details>
+      <details class="reveal"><summary>ERROR 1062 Duplicate entry '101' for key 'equipment.PRIMARY'</summary>
+        <p>พยายามเพิ่มแถวที่มี id ซ้ำกับของเดิม มักเกิดจากรันเฉพาะคำสั่ง INSERT ในไฟล์ schema ซ้ำ ให้รันทั้งไฟล์ด้วย <code>source database/schema.sql;</code> ซึ่งลบตารางเดิมก่อน</p></details>
+      <details class="reveal"><summary>ERROR 1364 Field 'name' doesn't have a default value</summary>
+        <p>ไม่ได้ใส่ค่าให้คอลัมน์ที่เป็น <code>NOT NULL</code> ให้ใส่ name และ category ทุกครั้งที่ INSERT</p></details>
+      <details class="reveal"><summary>ERROR 3819 Check constraint 'equipment_chk_1' is violated</summary>
+        <p>quantity ติดลบ ตาราง equipment ปฏิเสธตามที่ออกแบบไว้ ถ้าเป็นการทดสอบในตอนที่ 7 แปลว่าทำถูกแล้ว</p></details>
+      <details class="reveal"><summary>ERROR 1142 command denied to user 'lab'</summary>
+        <p>ผู้ใช้ lab ทำได้เฉพาะใน equipment_db งานจัดการอย่าง <code>CREATE DATABASE</code> หรือ <code>CREATE USER</code> ต้องเข้าด้วย root</p></details>
+      <details class="reveal"><summary>Failed to open file 'database/schema.sql'</summary>
+        <p>เปิด <code>mysql</code> จากโฟลเดอร์อื่น พิมพ์ <code>EXIT;</code> แล้วใน Terminal ใช้ <code>cd</code> เข้าโฟลเดอร์ <code>equipment-api</code> ก่อนเปิด <code>mysql</code> ใหม่ ตรวจด้วยว่าชื่อโฟลเดอร์และไฟล์สะกดถูก</p></details>
+      <details class="reveal"><summary>เผลอ DELETE หรือ UPDATE โดยไม่มี WHERE</summary>
+        <p>ข้อมูลในตารางย้อนกลับไม่ได้ แต่เรามี schema.sql รัน <code>source database/schema.sql;</code> ข้อมูลจะกลับเป็นค่าตั้งต้น แล้วทำแบบฝึกตั้งแต่ข้อแรกใหม่</p></details>
+    </section>
+
+    <section id="exit">
+      <h2>Exit Ticket</h2>
+      <p>ตอบด้วยคำพูดของตัวเองสั้น ๆ แล้วกดสรุปเพื่อคัดลอกส่งครู</p>
+      <form class="exit" data-exit="week4" data-title="Week 4" data-form-url="" novalidate>
+        <div class="who">
+          <label>ชื่อ-สกุล<input type="text" name="name" autocomplete="name"></label>
+          <label>รหัสนักศึกษา<input type="text" name="sid" inputmode="numeric"></label>
+          <label>ห้อง<input type="text" name="room"></label>
+        </div>
+        <fieldset data-q>
+          <legend>1. ทำไมข้อมูลในตาราง MySQL ยังอยู่หลังปิดโปรแกรม แต่ข้อมูลใน Array หายไป?</legend>
+          <textarea name="q1" rows="3"></textarea>
+          <p class="hint box" hidden>แนวคำตอบ: Array อยู่ในหน่วยความจำของโปรแกรม เมื่อโปรแกรมหยุดหน่วยความจำถูกล้าง ส่วน MySQL เขียนข้อมูลลงดิสก์ จึงยังอยู่แม้ปิดโปรแกรมหรือปิดเครื่อง</p>
+        </fieldset>
+        <fieldset data-q>
+          <legend>2. ทำไมโปรเจกต์ใช้ผู้ใช้ lab แทน root?</legend>
+          <textarea name="q2" rows="3"></textarea>
+          <p class="hint box" hidden>แนวคำตอบ: root ทำได้ทุกอย่างกับทุกฐานข้อมูล ส่วน lab มีสิทธิ์แค่ใน equipment_db ถ้าโปรแกรมถูกโจมตี ความเสียหายจะจำกัดอยู่ที่ฐานข้อมูลเดียว ตามหลัก Least Privilege</p>
+        </fieldset>
+        <fieldset data-q>
+          <legend>3. GET /api/equipment?category=computer ตรงกับ SQL คำสั่งใด?</legend>
+          <textarea name="q3" rows="3"></textarea>
+          <p class="hint box" hidden>แนวคำตอบ: SELECT * FROM equipment WHERE category = 'computer'; โดย WHERE ทำหน้าที่เหมือน filter()</p>
+        </fieldset>
+        <fieldset data-q>
+          <legend>4. ทำไม UPDATE และ DELETE ต้องมี WHERE และควรตรวจอะไรก่อนรัน?</legend>
+          <textarea name="q4" rows="3"></textarea>
+          <p class="hint box" hidden>แนวคำตอบ: ถ้าไม่มี WHERE คำสั่งจะเปลี่ยนหรือลบทุกแถวในตารางและย้อนกลับไม่ได้ ก่อนรันให้ SELECT ด้วย WHERE เดียวกันเพื่อดูว่าได้แถวที่ต้องการจริง</p>
+        </fieldset>
+        <fieldset data-q>
+          <legend>5. ตารางมี CHECK (quantity &gt;= 0) แล้ว ยังต้องเขียน Validation ใน Express อีกไหม เพราะเหตุใด?</legend>
+          <textarea name="q5" rows="3"></textarea>
+          <p class="hint box" hidden>แนวคำตอบ: ยังต้องเขียน เพราะ Express ตอบ 400 พร้อม message ที่ผู้ใช้เข้าใจได้ ส่วน CHECK เป็นด่านสุดท้ายที่กันข้อมูลผิดไม่ให้เข้าตาราง แม้โค้ดพลาดหรือมีคนแก้ข้อมูลตรง ๆ</p>
+        </fieldset>
+        <fieldset>
+          <legend>ยังสงสัยหรือติดตรงไหน (ไม่บังคับ ครูจะอ่านแล้วตอบในคาบถัดไป)</legend>
+          <textarea name="muddy" rows="2"></textarea>
+        </fieldset>
+        <fieldset>
+          <legend>มั่นใจแค่ไหนว่าทำ JOB.04 เองได้ (1 = ยังไม่ได้เลย, 5 = สอนเพื่อนได้)</legend>
+          <div class="fist">
+            <label><input type="radio" name="fist" value="1"> 1</label>
+            <label><input type="radio" name="fist" value="2"> 2</label>
+            <label><input type="radio" name="fist" value="3"> 3</label>
+            <label><input type="radio" name="fist" value="4"> 4</label>
+            <label><input type="radio" name="fist" value="5"> 5</label>
+          </div>
+        </fieldset>
+        <div class="row"><button class="btn" type="submit">สรุปคำตอบ</button></div>
+        <p class="form-error" role="alert"></p>
+        <div class="exit-result" hidden></div>
+      </form>
+    </section>
+
+    <nav class="next" aria-label="บทถัดไป">
+      <a href="week3.html"><small>บทก่อนหน้า</small>Week 3 Update &amp; Delete</a>
+      <a href="index.html"><small>กลับ</small>หน้าแรก</a>
+    </nav>
+  </main>
+</div>
+
+<footer><p>31901-2005 การพัฒนาซอฟต์แวร์ด้วยเทคโนโลยี Back-End · แผนกวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคนิคเลย</p></footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

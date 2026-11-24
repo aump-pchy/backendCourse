@@ -242,3 +242,40 @@ a.week-link:hover{border-color:var(--mint-500)}
 .roadmap{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .roadmap li{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:12px 16px;font-size:15px;line-height:1.55}
 .roadmap li b{display:block;font-family:"Mitr";font-weight:500;color:var(--mint-700);font-size:14px}
+
+/* ---------- sprint ---------- */
+.sprint{border:2px solid var(--mint-500);border-radius:var(--r-l);background:var(--surface);padding:20px 22px;margin:8px 0}
+.sprint>h2{margin-bottom:4px}
+.sprint .tag-sprint{display:inline-block;font-family:"Mitr";font-size:14px;background:var(--mint-700);color:var(--paper);padding:2px 12px;border-radius:999px;margin-bottom:8px}
+.box.cp{border-color:var(--mint-500);background:var(--surface);border-width:1px 1px 1px 5px;border-style:solid}
+.box.cp>h4::before{content:"✓ ";color:var(--mint-700)}
+.stuck{counter-reset:sk;list-style:none;padding:0;margin:10px 0}
+.stuck>li{counter-increment:sk;position:relative;padding:4px 0 4px 40px}
+.stuck>li::before{content:counter(sk);position:absolute;left:0;top:5px;width:28px;height:28px;border-radius:8px;background:var(--mint-50);color:var(--mint-900);font-family:"Mitr";display:grid;place-items:center;font-size:14px}
+
+/* ---------- week 4: Array ↔ MySQL map lab ---------- */
+#map-lab .ops{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#map-lab .ops .btn{font-size:14px;padding:6px 12px}
+.map3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}
+.map3 small,.map2 h4{display:block;font-family:"Mitr";font-size:14px;color:var(--ink-2);margin-bottom:2px}
+.map3 .out{min-height:40px;font-size:13px}
+.map2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.map2 h4{font-size:15px}
+.m-msg{font-size:14.5px;margin:2px 0 6px;min-height:1.6em}
+.m-msg.ok{color:var(--mint-700)}.m-msg.bad{color:var(--bad)}
+table.mini{font-size:13.5px}
+table.mini th,table.mini td{padding:5px 9px;white-space:nowrap}
+table.mini tr.hit td{background:var(--mint-50);font-weight:400}
+table.mini tr.new td{background:var(--mint-100)}
+@media (max-width:760px){.map3,.map2{grid-template-columns:1fr}}
+
+/* ---------- compact header on phones: weeks scroll sideways ---------- */
+@media (max-width:640px){
+  .topbar-in{gap:8px 10px;padding:8px 16px}
+  .home{flex:1;min-width:0;font-size:16px}
+  .home .mascot{width:32px;height:32px}
+  .icon-btn{order:2;padding:3px 12px}
+  .weeknav{order:3;width:100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .weeknav::-webkit-scrollbar{display:none}
+  .weeknav a{white-space:nowrap;flex:none}
+}
