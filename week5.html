@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 5 API Meets Database | Backend Learning Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Prompt:wght@300;400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="home" href="index.html"><span data-mascot></span>Backend Learning Hub</a>
+    <nav class="weeknav" aria-label="สัปดาห์">
+      <a href="week1.html">Week 1</a>
+      <a href="week2.html">Week 2</a>
+      <a href="week3.html">Week 3</a>
+      <a href="week4.html">Week 4</a>
+      <a href="week5.html" aria-current="page">Week 5</a>
+    </nav>
+    <button class="icon-btn" type="button" data-theme-toggle>โหมดมืด</button>
+  </div>
+  <div class="readbar"></div>
+</header>
+
+<div class="wrap unit-layout">
+  <nav class="toc" aria-label="สารบัญ Week 5">
+    <details open>
+      <summary>ใน Week 5</summary>
+      <ol>
+        <li><a href="#goal">เป้าหมาย</a></li>
+        <li><a href="#plan">แผนคาบและเมื่อติดปัญหา</a></li>
+        <li><a href="#ready">0. ตรวจความพร้อม</a></li>
+        <li class="grp">แนวคิดและลงมือ</li>
+        <li><a href="#connect">1. วิธีเชื่อมต่อ</a></li>
+        <li><a href="#crud">2. CRUD กับ pool.query</a></li>
+        <li><a href="#convert">3. เปลี่ยน Request ทีละตัว</a></li>
+        <li><a href="#r">3.1 R: GET</a></li>
+        <li><a href="#c">3.2 C: POST</a></li>
+        <li><a href="#u">3.3 U: PATCH</a></li>
+        <li><a href="#d">3.4 D: DELETE</a></li>
+        <li class="grp">ทดสอบ ตรวจ และส่งงาน</li>
+        <li><a href="#test">4. ทดสอบรวม</a></li>
+        <li><a href="#review">5. ตรวจงานเพื่อน</a></li>
+        <li><a href="#job">JOB.05 ส่งงาน</a></li>
+        <li><a href="#fix">แก้ปัญหาที่พบบ่อย</a></li>
+        <li><a href="#exit">Exit Ticket</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <main class="content">
+    <section class="unit-hero" id="goal">
+      <div>
+        <p class="wk">Week 5 · ทำตามเองได้ทีละขั้น</p>
+        <h1>API Meets Database</h1>
+        <p class="lead">Week 4 เราเขียน SQL คู่กับทุก Endpoint ไว้แล้ว สัปดาห์นี้ให้ Express ส่ง SQL เหล่านั้นไปที่ MySQL เอง ข้อมูลที่เพิ่ม แก้ หรือลบผ่าน API จะยังอยู่แม้รีสตาร์ต Server แล้วปิดท้ายด้วยการตรวจงานเพื่อน</p>
+        <div class="gain">
+          <h3>ทำงานนี้แล้วจะได้อะไร</h3>
+          <ul>
+            <li>ต่อ Express เข้ากับ MySQL ได้ และรู้ว่าต้องใส่ <code>await</code> เพราะอะไร</li>
+            <li>เปลี่ยน CRUD ทั้ง 4 แบบจาก Array เป็น SQL ได้ทีละ Request</li>
+            <li>ส่งค่าจากผู้ใช้เข้า SQL อย่างปลอดภัยด้วย <code>?</code></li>
+            <li>ตรวจงานเพื่อนตามเกณฑ์ ใช้ AI ช่วยได้ แต่พิสูจน์ทุกข้อด้วยตัวเอง</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>Endpoint และ Status Code เหมือนเดิมทุกตัว</h4>
+          <p>เปลี่ยนแค่ที่เก็บข้อมูลจาก Array เป็น MySQL ส่วน URL, Body, Status Code และ JSON ที่ตอบกลับเหมือน Week 3 ทุกอย่าง ตารางทดสอบเดิมจึงใช้ตรวจได้ทันที</p>
+        </div>
+      </div>
+      <span data-mascot></span>
+    </section>
+
+    <section id="plan">
+      <div class="sprint">
+        <span class="tag-sprint">แผน 5 ชั่วโมง · ทำตามเองได้</span>
+        <h2>แผนคาบ</h2>
+        <div class="table-scroll"><table>
+          <thead><tr><th>ช่วง</th><th>ทำอะไร</th><th>จบช่วงต้องได้</th></tr></thead>
+          <tbody>
+            <tr><td>ชั่วโมงที่ 1</td><td>ตอนที่ 0 และ 1 ติดตั้งและเชื่อมต่อ</td><td>จุดหยุดตรวจ A: <code>test-db.js</code> แสดงข้อมูล 3 แถว</td></tr>
+            <tr><td>ชั่วโมงที่ 2</td><td>ตอนที่ 2 และ 3.1 เปลี่ยน GET</td><td>จุดหยุดตรวจ B: GET ทุกแบบได้ผลเหมือนเดิม</td></tr>
+            <tr><td>ชั่วโมงที่ 3</td><td>ตอนที่ 3.2 ถึง 3.4 เปลี่ยน POST PATCH DELETE</td><td>จุดหยุดตรวจ C: เพิ่ม แก้ ลบ แล้วเห็นใน MySQL</td></tr>
+            <tr><td>ชั่วโมงที่ 4</td><td>ตอนที่ 4 ทดสอบรวม แล้ว push</td><td>จุดหยุดตรวจ D: งานพร้อมให้เพื่อนตรวจ</td></tr>
+            <tr><td>ชั่วโมงที่ 5</td><td>ตอนที่ 5 ตรวจงานเพื่อน เปิด Issue และทำ Exit Ticket</td><td>เปิด Issue ผลตรวจใน Repository ของเพื่อนแล้ว</td></tr>
+          </tbody>
+        </table></div>
+        <h3>ติดปัญหา ทำตามลำดับนี้</h3>
+        <ol class="stuck">
+          <li>ดู Terminal ที่รัน <code>npm run dev</code> error ของฐานข้อมูลขึ้นที่นั่น Thunder Client เห็นแค่ 500</li>
+          <li>เปิด <a href="#fix">แก้ปัญหาที่พบบ่อย</a> หาข้อความที่ตรงกัน</li>
+          <li>รัน <code>test-db.js</code> อีกครั้ง ถ้าไม่ขึ้นข้อมูล แปลว่ายังต่อฐานข้อมูลไม่ได้ ต้องแก้ตรงนั้นก่อน</li>
+          <li>เทียบกับ <strong>server.js ฉบับเต็ม</strong> ท้ายตอนที่ 3 ทีละบรรทัด</li>
+          <li>ถามเพื่อน แล้วถาม AI ได้ แต่ทดสอบเองทุกครั้ง ห้ามวางไฟล์ <code>.env</code> ให้ AI</li>
+          <li>ติดเกิน <strong>15 นาที</strong> จดไว้ใน Exit Ticket แล้วข้ามไปทำส่วนที่ทำได้</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="ready">
+      <h2>0. ตรวจความพร้อม</h2>
+      <ol class="steps">
+        <li><span class="t">Node.js รุ่น 20.6 ขึ้นไป</span>รัน <code>node -v</code> ต้องได้ <code>v20.6</code> ขึ้นไป เช่น <code>v22.x</code> ถ้าต่ำกว่าให้ติดตั้ง Node.js รุ่น LTS ใหม่</li>
+        <li><span class="t">ตารางพร้อม</span>เปิด Terminal ที่โฟลเดอร์ <code>equipment-api</code> แล้วเข้า MySQL ด้วย <code>mysql -u lab -p equipment_db</code> พิมพ์ <code>source database/schema.sql;</code> ต้องเห็น 3 แถว แล้ว <code>EXIT;</code> ถ้ายังไม่มีโฟลเดอร์ database ให้ทำ <a href="week4.html#table">Week 4 ตอนที่ 6</a> ก่อน</li>
+        <li><span class="t">commit สำรองงาน</span>สัปดาห์นี้จะเอา Array ออก ถ้าพังจะย้อนกลับมาจุดนี้ได้
+          <div class="code term"><div class="file">Terminal</div><pre><code>git add .
+git commit -m "Backup before Week 5: array version"
+git push</code></pre></div></li>
+      </ol>
+    </section>
+
+    <section id="connect">
+      <span class="stage-label">ตอนที่ 1</span>
+      <h2>1. วิธีเชื่อมต่อ</h2>
+      <p>Express คุยกับ MySQL เองไม่เป็น ต้องมีตัวกลางคือ library ชื่อ <strong>mysql2</strong> ภาพรวมเป็นแบบนี้</p>
+      <div class="flow" aria-label="เส้นทางของข้อมูล">
+        <div><strong>Thunder Client</strong>ส่ง Request</div>
+        <div><strong>Express</strong>server.js</div>
+        <div><strong>mysql2</strong>db.js ส่ง SQL</div>
+        <div><strong>MySQL</strong>ตาราง equipment</div>
+      </div>
+      <p>การเชื่อมต่อต้องรู้ 5 อย่าง เหมือนตอนที่เรากรอกใน Database Client ของ VS Code เมื่อ Week 4 คือ เครื่อง, พอร์ต, ผู้ใช้, รหัสผ่าน และชื่อฐานข้อมูล</p>
+      <ol class="steps">
+        <li><span class="t">ติดตั้ง mysql2</span>
+          <div class="code term"><div class="file">Terminal (ในโฟลเดอร์ equipment-api)</div><pre><code>npm install mysql2</code></pre></div></li>
+        <li><span class="t">เก็บค่าการเชื่อมต่อไว้ในไฟล์ .env</span>สร้างไฟล์ชื่อ <code>.env</code> ไว้ข้าง <code>package.json</code> รหัสผ่านอยู่ที่นี่ที่เดียว ไม่อยู่ในโค้ด
+          <div class="code"><div class="file">.env</div><pre><code>DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=lab
+DB_PASSWORD=Lab@1234
+DB_NAME=equipment_db</code></pre></div>
+          เขียน <code>ชื่อ=ค่า</code> ติดกัน ไม่มีช่องว่าง ไม่ต้องมีเครื่องหมายคำพูด</li>
+        <li><span class="t">ตรวจว่า .env จะไม่ขึ้น GitHub</span>รัน <code>git status</code> ต้อง <strong>ไม่เห็น</strong> <code>.env</code> เพราะ <code>.gitignore</code> จาก Week 1 กันไว้แล้ว ถ้าเห็น ห้าม commit ให้เพิ่มบรรทัด <code>.env</code> ใน <code>.gitignore</code> ก่อน</li>
+        <li><span class="t">สร้าง .env.example ไว้ขึ้น GitHub แทน</span>บอกคนที่โคลนไปว่าต้องมีค่าอะไร <strong>โดยไม่ใส่รหัสผ่าน</strong>
+          <div class="code"><div class="file">.env.example</div><pre><code>DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=lab
+DB_PASSWORD=
+DB_NAME=equipment_db</code></pre></div></li>
+        <li><span class="t">ให้ Node.js อ่าน .env</span>แก้ส่วน <code>scripts</code> ใน <code>package.json</code>
+          <div class="code"><div class="file">package.json (เฉพาะส่วน scripts)</div><pre><code>  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "dev": "node --env-file=.env --watch server.js"
+  },</code></pre></div>
+          ค่าใน .env จะไปอยู่ใน <code>process.env</code> เช่น <code>process.env.DB_USER</code> ได้ <code>lab</code></li>
+        <li><span class="t">สร้าง db.js</span>ไฟล์นี้ทำหน้าที่เดียว คือเตรียมการเชื่อมต่อไว้ให้ไฟล์อื่นใช้
+          <div class="code"><div class="file">db.js</div><pre><code>import mysql from 'mysql2/promise';
+
+export const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  allowPublicKeyRetrieval: true
+});</code></pre></div>
+          <ul>
+            <li><code>createPool</code> เตรียมการเชื่อมต่อไว้ใช้ซ้ำ เราเรียกมันว่า <code>pool</code></li>
+            <li><code>Number(...)</code> เพราะค่าจาก .env เป็นข้อความเสมอ แต่พอร์ตต้องเป็นตัวเลข</li>
+            <li><code>allowPublicKeyRetrieval: true</code> ให้ล็อกอินได้แม้เพิ่งรีสตาร์ตเครื่อง ถ้าไม่ใส่จะเจอ error ยาว ๆ เรื่อง <code>caching_sha2_password</code></li>
+            <li><code>export</code> เพื่อให้ไฟล์อื่น <code>import { pool }</code> ไปใช้ได้</li>
+          </ul></li>
+        <li><span class="t">ทดสอบการเชื่อมต่อด้วย test-db.js</span>ก่อนแตะ server.js ให้พิสูจน์ก่อนว่าต่อได้จริง สร้างไฟล์ทดสอบเล็ก ๆ
+          <div class="code"><div class="file">test-db.js</div><pre><code>import { pool } from './db.js';
+
+const [rows] = await pool.query('SELECT id, name, category, quantity FROM equipment');
+console.log(rows);
+
+await pool.end();</code></pre></div>
+          <div class="code term"><div class="file">Terminal</div><pre><code>node --env-file=.env test-db.js</code></pre></div>
+          ผลที่คาดหวัง: Terminal แสดงข้อมูล 3 แถว หน้าตาเหมือน Array <code>equipment</code> ที่เราใช้มา</li>
+      </ol>
+
+      <h3>ทำไมต้องมี await</h3>
+      <p>MySQL เป็นอีกโปรแกรมหนึ่ง ส่ง SQL ไปแล้วต้อง <strong>รอ</strong> ให้มันค้นเสร็จ <code>pool.query()</code> จึงไม่ได้ให้ข้อมูลทันที แต่ให้ <strong>Promise</strong> ก่อน เปรียบเหมือนบัตรคิว ส่วน <code>await</code> คือการรอจนได้ของจริง</p>
+      <p><strong>ลองเอง:</strong> แก้บรรทัดใน test-db.js เป็นแบบนี้ชั่วคราว แล้วรันใหม่</p>
+      <div class="code"><div class="file">test-db.js (ลองชั่วคราว)</div><pre><code>const result = pool.query('SELECT id, name, category, quantity FROM equipment');
+console.log(result);</code></pre></div>
+      <p>จะเห็น <code>Promise { &lt;pending&gt; }</code> คือได้แค่บัตรคิว แล้วตามด้วย <code>Error: Pool is closed.</code> เพราะโปรแกรมไม่รอ วิ่งไปปิดการเชื่อมต่อในบรรทัดสุดท้ายก่อนที่ MySQL จะตอบ ลองแล้วแก้กลับเป็นแบบเดิม</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>คำ</th><th>จำแค่นี้</th></tr></thead>
+        <tbody>
+          <tr><td><code>await</code></td><td>ใส่หน้า <code>pool.query(...)</code> ทุกครั้ง เพื่อรอผล</td></tr>
+          <tr><td><code>async</code></td><td>ใส่หน้าฟังก์ชันที่ข้างในมี <code>await</code> เช่น <code>async (req, res) =&gt; { ... }</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ A</h4>
+        <p><code>node --env-file=.env test-db.js</code> แสดง 3 แถว และ <code>git status</code> ไม่มี <code>.env</code> แล้ว commit</p>
+        <div class="code term"><pre><code>git add .
+git commit -m "Week 5: connect to MySQL"
+git push</code></pre></div>
+      </div>
+    </section>
+
+    <section id="crud">
+      <span class="stage-label">ตอนที่ 2</span>
+      <h2>2. CRUD กับ pool.query</h2>
+      <p>ทุก Request ที่จะเปลี่ยนใช้รูปแบบเดียวกันหมด</p>
+      <div class="code" data-nocopy><pre><code>const [ผลลัพธ์] = await pool.query('คำสั่ง SQL', [ค่าที่จะใส่แทน ?]);</code></pre></div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>CRUD</th><th>HTTP</th><th>SQL</th><th>ผลลัพธ์ที่ได้</th></tr></thead>
+        <tbody>
+          <tr><td>R อ่าน</td><td><span class="m get">GET</span></td><td><code>SELECT</code></td><td><code>rows</code> Array ของแถว ไม่พบได้ <code>[]</code></td></tr>
+          <tr><td>C สร้าง</td><td><span class="m post">POST</span></td><td><code>INSERT</code></td><td><code>result.insertId</code> id ที่ MySQL ออกให้</td></tr>
+          <tr><td>U แก้ไข</td><td><span class="m patch">PATCH</span></td><td><code>UPDATE</code></td><td>บันทึกค่าใหม่ลงตาราง</td></tr>
+          <tr><td>D ลบ</td><td><span class="m delete">DELETE</span></td><td><code>DELETE</code></td><td>ลบแถวออกจากตาราง</td></tr>
+        </tbody>
+      </table></div>
+      <p><code>const [rows]</code> มีวงเล็บเหลี่ยมเพราะ <code>pool.query</code> คืนค่ามา 2 ช่อง เราหยิบแค่ช่องแรกที่เป็นข้อมูล</p>
+
+      <h3>กฎเหล็ก: ค่าจากผู้ใช้ต้องเข้าทาง ?</h3>
+      <p>ถ้าเอาค่าที่ผู้ใช้ส่งมาต่อเข้า SQL ด้วย <code>+</code> ผู้ใช้จะพิมพ์ SQL ปนเข้ามาเปลี่ยนความหมายของคำสั่งได้ เรียกว่า <strong>SQL Injection</strong> ลองดู</p>
+      <div class="lab" id="inject-lab">
+        <div class="row">
+          <input type="text" value="computer" aria-label="category" style="flex:1;min-width:200px;font-family:'JetBrains Mono',monospace">
+          <button type="button" class="btn" data-inj="run">ดูผล</button>
+        </div>
+        <div class="row" style="margin-top:0">
+          <button type="button" class="btn ghost" data-inj-v="computer">computer</button>
+          <button type="button" class="btn ghost" data-inj-v="x' OR '1'='1">x' OR '1'='1</button>
+        </div>
+        <div class="map2">
+          <div><h4>ต่อข้อความด้วย + (ห้ามทำ)</h4><div class="out i-bad-sql"></div><p class="m-msg i-bad-msg"></p></div>
+          <div><h4>ใช้ ? (ทำแบบนี้)</h4><div class="out i-good-sql"></div><p class="m-msg i-good-msg"></p></div>
+        </div>
+      </div>
+      <div class="code" data-nocopy><pre><code><span class="cm">// ห้ามทำ</span>
+pool.query("SELECT * FROM equipment WHERE category = '" + category + "'");
+
+<span class="cm">// ทำแบบนี้ ค่าใน [ ] เรียงตามลำดับ ? จากซ้ายไปขวา</span>
+pool.query('SELECT * FROM equipment WHERE category = ?', [category]);</code></pre></div>
+    </section>
+
+    <section id="convert">
+      <span class="stage-label">ตอนที่ 3</span>
+      <h2>3. เปลี่ยน Request ทีละตัว</h2>
+      <p>เปิด <code>server.js</code> แล้วทำตามลำดับ R → C → U → D ทดสอบให้ผ่านก่อนไปตัวถัดไป</p>
+      <ol>
+        <li>เพิ่มบรรทัด import ใต้ <code>import express</code>
+          <div class="code"><div class="file">server.js (บรรทัดบนสุด)</div><pre><code>import express from 'express';
+import { pool } from './db.js';</code></pre></div>
+          ต้องมี <code>.js</code> ต่อท้ายชื่อไฟล์เสมอ</li>
+        <li><strong>ลบ</strong> Array <code>const equipment = [...]</code> และ <code>let nextId = 104;</code> ทิ้ง ข้อมูลอยู่ใน MySQL แล้ว และ MySQL ออกเลข id ให้เอง</li>
+        <li><strong>สัปดาห์นี้กลับมาที่พื้นฐาน</strong> เขียนการตรวจข้อมูลลงในแต่ละ Route ตรง ๆ ไม่ใช้ฟังก์ชันที่เขียนเอง ถ้าในไฟล์มีฟังก์ชันอย่าง <code>isNonEmptyString</code>, <code>parseId</code>, <code>isValidQuantity</code>, <code>isPlainObject</code> หรือ <code>ALLOWED_FIELDS</code> จาก Week 2–3 ให้ลบออก ช่วงท้ายเทอมเราจะกลับมาเรียนวิธีแยกโค้ดเป็นฟังก์ชันอีกครั้ง</li>
+      </ol>
+      <p>หลังลบ Array แล้ว Route ที่ยังไม่ได้เปลี่ยนจะพัง เป็นเรื่องปกติ ค่อย ๆ เปลี่ยนไปทีละตัว</p>
+
+      <h3 id="r">3.1 R: อ่านข้อมูลด้วย GET</h3>
+      <p><strong>ดูทั้งหมดและกรองตามประเภท</strong> สังเกต 3 อย่าง: เพิ่ม <code>async</code>, ใส่ <code>await pool.query</code> แทน Array และค่า category เข้าทาง <code>?</code></p>
+      <div class="code"><div class="file">server.js (แทน Route เดิมทั้งก้อน)</div><pre><code>app.get('/api/equipment', async (req, res) =&gt; {
+  const { category } = req.query;
+
+  if (category) {
+    const [rows] = await pool.query(
+      'SELECT id, name, category, quantity FROM equipment WHERE category = ?',
+      [category]
+    );
+    return res.json(rows);
+  }
+
+  const [rows] = await pool.query('SELECT id, name, category, quantity FROM equipment');
+  res.json(rows);
+});</code></pre></div>
+      <p>ถ้าส่ง <code>category</code> มาให้กรองด้วย <code>WHERE category = ?</code> ถ้าไม่ส่งก็ดึงทั้งหมด ไม่ต้องใช้ <code>toLowerCase()</code> เพราะฐานข้อมูลจาก Week 4 ไม่สนตัวพิมพ์เล็กใหญ่อยู่แล้ว และเราเขียนชื่อคอลัมน์ทีละตัวแทน <code>*</code> เพื่อไม่ให้ <code>created_at</code> ติดมา JSON จึงหน้าตาเหมือนเดิม</p>
+      <p><strong>นับจำนวน</strong> ผลของ COUNT มีแถวเดียว จึงหยิบ <code>rows[0]</code></p>
+      <div class="code"><div class="file">server.js</div><pre><code>app.get('/api/equipment/count', async (req, res) =&gt; {
+  const [rows] = await pool.query('SELECT COUNT(*) AS total FROM equipment');
+  res.json({ total: rows[0].total });
+});</code></pre></div>
+      <p><strong>ดูด้วย ID</strong> ค่าจาก URL เป็นข้อความเสมอ จึงแปลงด้วย <code>Number()</code> แล้วตรวจด้วย <code>Number.isInteger()</code> ซึ่งมีมาใน JavaScript ว่าเป็นจำนวนเต็มบวกไหม ถ้าหาไม่เจอ <code>rows</code> จะเป็น Array ว่าง จึงตรวจด้วย <code>rows.length === 0</code></p>
+      <div class="code"><div class="file">server.js</div><pre><code>app.get('/api/equipment/:id', async (req, res) =&gt; {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id &lt;= 0) {
+    return res.status(400).json({ message: 'ID ต้องเป็นจำนวนเต็มบวก' });
+  }
+
+  const [rows] = await pool.query(
+    'SELECT id, name, category, quantity FROM equipment WHERE id = ?',
+    [id]
+  );
+  if (rows.length === 0) {
+    return res.status(404).json({ message: `ไม่พบอุปกรณ์ ID ${id}` });
+  }
+
+  res.json(rows[0]);
+});</code></pre></div>
+      <p>Route <code>/count</code> ยังต้องอยู่ก่อน <code>/:id</code> เหมือนเดิม</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>ทดสอบ</th><th>ผลที่คาดหวัง</th></tr></thead>
+        <tbody>
+          <tr><td><span class="m get">GET</span> <code>/api/equipment</code></td><td><span class="s ok">200</span> 3 รายการ</td></tr>
+          <tr><td><span class="m get">GET</span> <code>/api/equipment?category=Computer</code></td><td><span class="s ok">200</span> Notebook และ PC</td></tr>
+          <tr><td><span class="m get">GET</span> <code>/api/equipment/count</code></td><td><span class="s ok">200</span> <code>{"total":3}</code></td></tr>
+          <tr><td><span class="m get">GET</span> <code>/api/equipment/101</code>, <code>/abc</code>, <code>/9999</code></td><td><span class="s ok">200</span>, <span class="s bad">400</span>, <span class="s bad">404</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ B</h4>
+        <p>GET ทุกแบบได้ผลตามตาราง แล้ว commit ด้วยข้อความ <code>Week 5: Read from MySQL</code></p>
+      </div>
+
+      <h3 id="c">3.2 C: เพิ่มข้อมูลด้วย POST</h3>
+      <p>ตรวจแค่ 2 อย่าง คือส่งมาครบไหม และ quantity เป็นจำนวนเต็มที่ไม่ติดลบไหม แล้วบันทึกด้วย <code>INSERT</code> แทน <code>push()</code></p>
+      <p><code>req.body ?? {}</code> แปลว่า ถ้าไม่ได้ส่ง Body มาเลย ให้ใช้ Object ว่างแทน ไม่งั้นบรรทัดแยกค่าจะพัง ส่วนเงื่อนไข <code>quantity === undefined</code> เขียนแยกจาก <code>!name</code> เพราะ quantity เป็น 0 ได้ ถ้าเขียน <code>!quantity</code> ค่า 0 จะถูกมองว่าไม่ได้ส่ง</p>
+      <div class="code"><div class="file">server.js</div><pre><code>app.post('/api/equipment', async (req, res) =&gt; {
+  const { name, category, quantity } = req.body ?? {};
+
+  if (!name || !category || quantity === undefined) {
+    return res.status(400).json({ message: 'กรุณาส่ง name, category และ quantity ให้ครบ' });
+  }
+  if (!Number.isInteger(quantity) || quantity &lt; 0) {
+    return res.status(400).json({ message: 'quantity ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป' });
+  }
+
+  const [result] = await pool.query(
+    'INSERT INTO equipment (name, category, quantity) VALUES (?, ?, ?)',
+    [name, category, quantity]
+  );
+
+  res.status(201).json({ id: result.insertId, name, category, quantity });
+});</code></pre></div>
+      <p>ค่า 3 ตัวใน <code>[ ]</code> เรียงตรงกับ <code>?</code> 3 ตัว และ <code>result.insertId</code> คือ id ที่ MySQL เพิ่งออกให้ ใช้แทน <code>nextId++</code></p>
+      <p>ทดสอบ: <span class="m post">POST</span> <code>{"name":"Speaker","category":"audio","quantity":3}</code> ต้องได้ <span class="s ok">201</span> id 104 แล้วเปิด MySQL ดูด้วย <code>SELECT * FROM equipment;</code> ต้องเห็น Speaker ในตาราง</p>
+
+      <h3 id="u">3.3 U: แก้ข้อมูลด้วย PATCH</h3>
+      <p>PATCH มี 4 ขั้น เรียงตามคอมเมนต์ในโค้ด</p>
+      <div class="code"><div class="file">server.js</div><pre><code>app.patch('/api/equipment/:id', async (req, res) =&gt; {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id &lt;= 0) {
+    return res.status(400).json({ message: 'ID ต้องเป็นจำนวนเต็มบวก' });
+  }
+
+  const [rows] = await pool.query(
+    'SELECT id, name, category, quantity FROM equipment WHERE id = ?',
+    [id]
+  );
+  if (rows.length === 0) {
+    return res.status(404).json({ message: `ไม่พบอุปกรณ์ ID ${id}` });
+  }
+
+  const { name, category, quantity } = req.body ?? {};
+
+  // ตรวจก่อน ยังไม่เปลี่ยนอะไร
+  if (name === undefined &amp;&amp; category === undefined &amp;&amp; quantity === undefined) {
+    return res.status(400).json({ message: 'ต้องส่งอย่างน้อย 1 ฟิลด์: name, category หรือ quantity' });
+  }
+  if (quantity !== undefined &amp;&amp; (!Number.isInteger(quantity) || quantity &lt; 0)) {
+    return res.status(400).json({ message: 'quantity ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป' });
+  }
+
+  // ผ่านแล้ว: เอาค่าที่ส่งมาทับค่าเดิม
+  const item = rows[0];
+  if (name !== undefined) item.name = name;
+  if (category !== undefined) item.category = category;
+  if (quantity !== undefined) item.quantity = quantity;
+
+  // บันทึกลงฐานข้อมูล
+  await pool.query(
+    'UPDATE equipment SET name = ?, category = ?, quantity = ? WHERE id = ?',
+    [item.name, item.category, item.quantity, id]
+  );
+
+  res.json(item);
+});</code></pre></div>
+      <ol>
+        <li><strong>หาของ</strong> ด้วย <code>SELECT ... WHERE id = ?</code> ไม่พบตอบ 404</li>
+        <li><strong>ตรวจก่อน ยังไม่เปลี่ยนอะไร</strong> ต้องส่งมาอย่างน้อย 1 ฟิลด์ และ quantity ถ้าส่งมาต้องไม่ติดลบ ใช้ <code>!== undefined</code> เพื่อให้ <code>{"quantity":0}</code> ผ่าน</li>
+        <li><strong>เอาค่าใหม่ทับค่าเดิม</strong> ใน <code>item</code> เฉพาะฟิลด์ที่ส่งมา ฟิลด์อื่นคงค่าที่อ่านมาจากตาราง</li>
+        <li><strong>บันทึก</strong> ด้วย <code>UPDATE</code> ส่งค่าทั้ง 3 คอลัมน์ไปเลย จึงเขียน SQL แบบเดียวได้ทุกกรณี</li>
+      </ol>
+      <p>ทดสอบ: PATCH <code>/101</code> ด้วย <code>{"quantity":8}</code> ได้ <span class="s ok">200</span>, ด้วย <code>{"quantity":-1}</code> ได้ <span class="s bad">400</span> แล้ว GET ดูต้องยังเป็น 8</p>
+
+      <h3 id="d">3.4 D: ลบข้อมูลด้วย DELETE</h3>
+      <div class="code"><div class="file">server.js</div><pre><code>app.delete('/api/equipment/:id', async (req, res) =&gt; {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id &lt;= 0) {
+    return res.status(400).json({ message: 'ID ต้องเป็นจำนวนเต็มบวก' });
+  }
+
+  const [rows] = await pool.query(
+    'SELECT id, name, category, quantity FROM equipment WHERE id = ?',
+    [id]
+  );
+  if (rows.length === 0) {
+    return res.status(404).json({ message: `ไม่พบอุปกรณ์ ID ${id}` });
+  }
+
+  await pool.query('DELETE FROM equipment WHERE id = ?', [id]);
+  res.json({ message: `ลบอุปกรณ์ ID ${id} แล้ว`, deleted: rows[0] });
+});</code></pre></div>
+      <p>SELECT ก่อนเพื่อตอบ 404 ได้ และเก็บข้อมูลไว้ตอบว่าลบอะไรไป ไม่ต้องใช้ <code>findIndex()</code> และ <code>splice()</code> อีกแล้ว <code>WHERE id = ?</code> ลบได้เฉพาะแถวที่ตรงเท่านั้น</p>
+      <p>ทดสอบ: DELETE <code>/104</code> ได้ <span class="s ok">200</span> ลบซ้ำได้ <span class="s bad">404</span></p>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ C</h4>
+        <p>POST PATCH DELETE ได้ผลตามที่บอก และเห็นการเปลี่ยนแปลงใน MySQL ค้นในไฟล์ server.js (Ctrl/Cmd + F) คำว่า <code>equipment.</code> และ <code>nextId</code> ต้องไม่เจอแล้ว จากนั้น commit ด้วยข้อความ <code>Week 5: Create Update Delete with MySQL</code></p>
+      </div>
+      <details class="reveal"><summary>ดู server.js ฉบับเต็มของ Week 5</summary>
+        <div class="code"><div class="file">server.js</div><pre><code>import express from 'express';
+import { pool } from './db.js';
+
+const app = express();
+const PORT = 3000;
+
+app.use(express.json());
+
+app.get('/', (req, res) =&gt; {
+  res.send('Hello, Backend!');
+});
+
+app.get('/api/health', (req, res) =&gt; {
+  res.json({ status: 'ok' });
+});
+
+// ---------- R: Read ----------
+app.get('/api/equipment', async (req, res) =&gt; {
+  const { category } = req.query;
+
+  if (category) {
+    const [rows] = await pool.query(
+      'SELECT id, name, category, quantity FROM equipment WHERE category = ?',
+      [category]
+    );
+    return res.json(rows);
+  }
+
+  const [rows] = await pool.query('SELECT id, name, category, quantity FROM equipment');
+  res.json(rows);
+});
+
+app.get('/api/equipment/count', async (req, res) =&gt; {
+  const [rows] = await pool.query('SELECT COUNT(*) AS total FROM equipment');
+  res.json({ total: rows[0].total });
+});
+
+app.get('/api/equipment/:id', async (req, res) =&gt; {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id &lt;= 0) {
+    return res.status(400).json({ message: 'ID ต้องเป็นจำนวนเต็มบวก' });
+  }
+
+  const [rows] = await pool.query(
+    'SELECT id, name, category, quantity FROM equipment WHERE id = ?',
+    [id]
+  );
+  if (rows.length === 0) {
+    return res.status(404).json({ message: `ไม่พบอุปกรณ์ ID ${id}` });
+  }
+
+  res.json(rows[0]);
+});
+
+// ---------- C: Create ----------
+app.post('/api/equipment', async (req, res) =&gt; {
+  const { name, category, quantity } = req.body ?? {};
+
+  if (!name || !category || quantity === undefined) {
+    return res.status(400).json({ message: 'กรุณาส่ง name, category และ quantity ให้ครบ' });
+  }
+  if (!Number.isInteger(quantity) || quantity &lt; 0) {
+    return res.status(400).json({ message: 'quantity ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป' });
+  }
+
+  const [result] = await pool.query(
+    'INSERT INTO equipment (name, category, quantity) VALUES (?, ?, ?)',
+    [name, category, quantity]
+  );
+
+  res.status(201).json({ id: result.insertId, name, category, quantity });
+});
+
+// ---------- U: Update ----------
+app.patch('/api/equipment/:id', async (req, res) =&gt; {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id &lt;= 0) {
+    return res.status(400).json({ message: 'ID ต้องเป็นจำนวนเต็มบวก' });
+  }
+
+  const [rows] = await pool.query(
+    'SELECT id, name, category, quantity FROM equipment WHERE id = ?',
+    [id]
+  );
+  if (rows.length === 0) {
+    return res.status(404).json({ message: `ไม่พบอุปกรณ์ ID ${id}` });
+  }
+
+  const { name, category, quantity } = req.body ?? {};
+
+  // ตรวจก่อน ยังไม่เปลี่ยนอะไร
+  if (name === undefined &amp;&amp; category === undefined &amp;&amp; quantity === undefined) {
+    return res.status(400).json({ message: 'ต้องส่งอย่างน้อย 1 ฟิลด์: name, category หรือ quantity' });
+  }
+  if (quantity !== undefined &amp;&amp; (!Number.isInteger(quantity) || quantity &lt; 0)) {
+    return res.status(400).json({ message: 'quantity ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป' });
+  }
+
+  // ผ่านแล้ว: เอาค่าที่ส่งมาทับค่าเดิม
+  const item = rows[0];
+  if (name !== undefined) item.name = name;
+  if (category !== undefined) item.category = category;
+  if (quantity !== undefined) item.quantity = quantity;
+
+  // บันทึกลงฐานข้อมูล
+  await pool.query(
+    'UPDATE equipment SET name = ?, category = ?, quantity = ? WHERE id = ?',
+    [item.name, item.category, item.quantity, id]
+  );
+
+  res.json(item);
+});
+
+// ---------- D: Delete ----------
+app.delete('/api/equipment/:id', async (req, res) =&gt; {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id &lt;= 0) {
+    return res.status(400).json({ message: 'ID ต้องเป็นจำนวนเต็มบวก' });
+  }
+
+  const [rows] = await pool.query(
+    'SELECT id, name, category, quantity FROM equipment WHERE id = ?',
+    [id]
+  );
+  if (rows.length === 0) {
+    return res.status(404).json({ message: `ไม่พบอุปกรณ์ ID ${id}` });
+  }
+
+  await pool.query('DELETE FROM equipment WHERE id = ?', [id]);
+  res.json({ message: `ลบอุปกรณ์ ID ${id} แล้ว`, deleted: rows[0] });
+});
+
+app.use((err, req, res, next) =&gt; {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'รูปแบบ JSON ไม่ถูกต้อง' });
+  }
+  console.error(err);
+  res.status(500).json({ message: 'เกิดข้อผิดพลาดที่ Server' });
+});
+
+app.listen(PORT, () =&gt; {
+  console.log(`Server running at http://localhost:${PORT}`);
+});</code></pre></div>
+      </details>
+      <div class="chao"><span data-mascot></span><div><p class="who">เฉาก๊วยบอก</p><p>ถ้า MySQL ปิดอยู่ <code>await pool.query</code> จะพัง Express 5 จับให้เองแล้วส่งไป Error handler ท้ายไฟล์ ตอบ 500 Server ไม่ดับ สัปดาห์นี้จึงยังไม่ต้องเขียน try/catch ในทุก Route</p></div></div>
+    </section>
+
+    <section id="test">
+      <span class="stage-label">ตอนที่ 4</span>
+      <h2>4. ทดสอบรวม</h2>
+      <p>คืนข้อมูลตั้งต้นก่อนด้วย <code>source database/schema.sql;</code> ใน MySQL เพราะตอนนี้รีสตาร์ต Server ไม่ได้ล้างข้อมูลแล้ว จากนั้นทดสอบตามลำดับ</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>ข้อ</th><th>การทดสอบ</th><th>ผลที่คาดหวัง</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><span class="m patch">PATCH</span> ID 101 ด้วย <code>{"quantity":8}</code></td><td><span class="s ok">200</span> quantity เป็น 8</td></tr>
+          <tr><td>2</td><td><span class="m patch">PATCH</span> ID 101 ด้วย <code>{"quantity":-1}</code> แล้ว <span class="m get">GET</span> ยืนยัน</td><td><span class="s bad">400</span> และค่ายังเป็น 8</td></tr>
+          <tr><td>3</td><td><span class="m patch">PATCH</span> ID 9999 ด้วยข้อมูลถูกต้อง</td><td><span class="s bad">404</span></td></tr>
+          <tr><td>4</td><td><span class="m delete">DELETE</span> ID 102</td><td><span class="s ok">200</span></td></tr>
+          <tr><td>5</td><td><span class="m get">GET</span> ID 102</td><td><span class="s bad">404</span></td></tr>
+          <tr><td>6</td><td><span class="m get">GET</span> <code>/api/equipment/count</code></td><td><span class="s ok">200</span> <code>{"total":2}</code></td></tr>
+          <tr><td>7</td><td>Ctrl + C แล้ว <code>npm run dev</code> ใหม่ แล้วทำข้อ 6 ซ้ำ</td><td><strong>ยังเป็น</strong> <code>{"total":2}</code></td></tr>
+        </tbody>
+      </table></div>
+      <p>ข้อ 7 ถ้าเป็น Array จะกลับเป็น 3 ตอนนี้ข้อมูลอยู่บนดิสก์ใน MySQL จึงไม่หาย</p>
+      <div class="lab sim" data-sim="5" data-persist>
+        <h4>ซ้อมกับ API จำลอง (ทำงานตาม server.js ของ Week 5)</h4>
+        <div class="row">
+          <select aria-label="Method"><option>GET</option><option>POST</option><option>PATCH</option><option>DELETE</option></select>
+          <input class="url" type="text" value="/api/equipment" aria-label="URL">
+          <button class="btn send" type="button">Send</button>
+          <button class="btn ghost restart" type="button">รีสตาร์ต Server</button>
+          <button class="btn ghost resetdb" type="button">รัน schema.sql</button>
+        </div>
+        <div class="presets">
+          <button type="button" data-m="PATCH" data-u="/api/equipment/101" data-b='{"quantity":8}'>ข้อ 1</button>
+          <button type="button" data-m="PATCH" data-u="/api/equipment/101" data-b='{"quantity":-1}'>ข้อ 2</button>
+          <button type="button" data-m="GET" data-u="/api/equipment/101">ข้อ 2 GET ยืนยัน</button>
+          <button type="button" data-m="PATCH" data-u="/api/equipment/9999" data-b='{"quantity":3}'>ข้อ 3</button>
+          <button type="button" data-m="DELETE" data-u="/api/equipment/102">ข้อ 4</button>
+          <button type="button" data-m="GET" data-u="/api/equipment/102">ข้อ 5</button>
+          <button type="button" data-m="GET" data-u="/api/equipment/count">ข้อ 6 และ 7</button>
+        </div>
+        <label for="w5-body">Body (JSON)</label>
+        <textarea id="w5-body"></textarea>
+        <div class="out res" aria-live="polite"><span class="dim">กด Send เพื่อดูผล</span></div>
+        <details class="reveal"><summary>ดูข้อมูลในตาราง equipment</summary><div class="out data"></div></details>
+      </div>
+      <h3>เตรียมงานให้เพื่อนตรวจ</h3>
+      <p>เพื่อนจะโคลนงานของเราไปรันตาม README จึงต้องอัปเดตหัวข้อวิธีติดตั้งให้ครบ</p>
+      <div class="code"><div class="file">README.md</div><pre><code>## วิธีติดตั้ง
+
+1. ติดตั้ง MySQL 8.4 สร้างฐานข้อมูล equipment_db และผู้ใช้ lab
+2. สร้างตาราง: mysql -u lab -p equipment_db แล้วพิมพ์ source database/schema.sql;
+3. ติดตั้ง library: npm install
+4. คัดลอก .env.example เป็น .env แล้วใส่รหัสผ่านของผู้ใช้ lab
+5. ตรวจการเชื่อมต่อ: node --env-file=.env test-db.js
+
+## วิธีรัน
+
+npm run dev</code></pre></div>
+      <div class="box cp">
+        <h4>จุดหยุดตรวจ D: พร้อมให้ตรวจ</h4>
+        <p>ทดสอบผ่านครบ 7 ข้อ แล้ว push จากนั้นเปิดหน้า Repository บน GitHub ตรวจว่ามี <code>db.js</code>, <code>test-db.js</code>, <code>.env.example</code> และ <strong>ไม่มี</strong> <code>.env</code></p>
+        <div class="code term"><pre><code>git add .
+git commit -m "JOB.05 ready for review"
+git push</code></pre></div>
+      </div>
+    </section>
+
+    <section id="review">
+      <span class="stage-label">ตอนที่ 5</span>
+      <h2>5. ตรวจงานเพื่อน (Peer Review)</h2>
+      <p>ในทีมพัฒนาจริง โค้ดทุกชิ้นต้องมีคนอื่นตรวจก่อนใช้งาน สัปดาห์นี้เราฝึกเป็นผู้ตรวจ โดยใช้ AI เป็นผู้ช่วยได้ แต่ <strong>ผู้ตัดสินคือเรา</strong> และทุกข้อต้องมีหลักฐาน</p>
+      <div class="table-scroll"><table>
+        <thead><tr><th>ขั้น</th><th>ใครทำ</th><th>ทำอะไร</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>เจ้าของงาน</td><td>push งานผ่านจุดหยุดตรวจ D</td></tr>
+          <tr><td>2</td><td>ผู้ตรวจ</td><td>โคลนงานเพื่อนมารันบนเครื่องตัวเอง ทดสอบและอ่านโค้ดตามเกณฑ์</td></tr>
+          <tr><td>3</td><td>ผู้ตรวจ</td><td>กรอกผลด้านล่าง แล้วเปิด <strong>Issue</strong> ใน Repository ของเพื่อน</td></tr>
+          <tr><td>4</td><td>เจ้าของงาน</td><td>แก้ข้อที่ไม่ผ่าน push แล้วตอบใน Issue ว่าแก้แล้ว</td></tr>
+          <tr><td>5</td><td>ครู</td><td>สุ่มตรวจซ้ำอย่างน้อย 2 ข้อ แล้วยืนยันผลใน Issue คะแนนนับเมื่อครูยืนยันแล้ว</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>ใครตรวจใคร:</strong> เลขที่ของเรา + 1 เช่น เลขที่ 5 ตรวจงานเลขที่ 6 คนเลขที่สุดท้ายตรวจเลขที่ 1 <strong>[หรือตามที่ครูจับคู่]</strong> ถ้าเพื่อนยังไม่พร้อม ให้ตรวจคนถัดไปที่พร้อม แล้วแจ้งใน Exit Ticket</p>
+
+      <h3>รันงานเพื่อนบนเครื่องตัวเอง</h3>
+      <ol class="steps">
+        <li><span class="t">หยุด Server ของตัวเอง</span>กด Ctrl + C ไม่งั้นพอร์ต 3000 จะชนกัน</li>
+        <li><span class="t">โคลนไว้นอกโฟลเดอร์งานตัวเอง</span>
+          <div class="code term"><div class="file">Terminal</div><pre><code>cd ..
+git clone https://github.com/ชื่อผู้ใช้เพื่อน/equipment-api.git review-ชื่อเพื่อน
+cd review-ชื่อเพื่อน
+npm install
+git log -1 --oneline</code></pre></div>
+          จดรหัส commit 7 ตัวที่ขึ้นจากคำสั่งสุดท้ายไว้ใส่ในผลตรวจ ครูจะรู้ว่าตรวจงานเวอร์ชันไหน</li>
+        <li><span class="t">ทำตาม README ของเพื่อน</span>คัดลอก <code>.env.example</code> เป็น <code>.env</code> ใส่รหัสผ่าน lab ของเครื่องเรา รัน <code>source database/schema.sql;</code> ของเพื่อน แล้ว <code>npm run dev</code> ถ้า README ไม่บอกขั้นไหน ให้จดเป็นข้อเสนอแนะ</li>
+        <li><span class="t">ทดสอบและอ่านโค้ดตามเกณฑ์</span>กรอกผลทีละข้อในแบบฟอร์มด้านล่าง</li>
+        <li><span class="t">ตรวจเสร็จแล้ว</span>กลับไปที่โฟลเดอร์งานตัวเอง แล้วรัน <code>source database/schema.sql;</code> ของตัวเองอีกครั้งก่อนทำงานต่อ</li>
+      </ol>
+
+      <h3>ใช้ AI ช่วยตรวจอย่างไรให้ถูก (AI Literacy)</h3>
+      <div class="ai-rule">
+        <div><h4>AI ช่วยได้</h4><p>อธิบายโค้ดของเพื่อนที่เราอ่านไม่เข้าใจ ชี้จุดที่น่าสงสัยตามเกณฑ์ ช่วยอ่าน error</p></div>
+        <div><h4>เราต้องทำเอง</h4><p>พิสูจน์ทุกข้อที่ AI บอก ด้วยการรันทดสอบจริงหรือชี้บรรทัดในโค้ดเอง แล้วตัดสินผ่าน/ไม่ผ่านจากหลักฐาน</p></div>
+      </div>
+      <ol>
+        <li><strong>สิ่งที่ AI บอกคือสมมติฐาน ไม่ใช่ผลตรวจ</strong> ห้ามคัดลอกคำตอบ AI ไปใส่เป็นผลตรวจตรง ๆ</li>
+        <li><strong>ห้ามวาง .env หรือรหัสผ่าน</strong> ให้ AI วางได้เฉพาะโค้ด</li>
+        <li><strong>บันทึกว่า AI ถูกหรือผิด</strong> ในแบบฟอร์มมีช่องให้เขียน ครูให้คะแนนส่วนนี้ด้วย</li>
+      </ol>
+      <div class="box warn">
+        <h4>ตัวอย่าง AI พูดผิด</h4>
+        <p>AI หลายตัวมักบอกว่า "Route ที่มี await ต้องมี try/catch ไม่งั้น Server จะดับ" ซึ่ง <strong>ไม่จริงสำหรับ Express 5</strong> พิสูจน์ได้: ปิด MySQL แล้วยิง GET ได้ 500 แต่ <code>/api/health</code> ยังได้ 200 แปลว่า Server ยังทำงาน ผู้ตรวจที่เชื่อ AI โดยไม่ลองจะตัดสินผิด</p>
+      </div>
+      <div class="code"><div class="file">ตัวอย่างคำถาม AI สำหรับผู้ตรวจ</div><pre><code>ฉันกำลังตรวจโค้ด Express 5 + mysql2 ของเพื่อนตามเกณฑ์นี้
+C1 ทุก pool.query มี await และ Route นั้นมี async
+C2 ค่าจากผู้ใช้เข้า SQL ผ่าน ? ทุกคำสั่ง
+C3 UPDATE และ DELETE มี WHERE id = ?
+
+โค้ด:
+(วางเฉพาะ server.js ห้ามวาง .env)
+
+บอกเฉพาะข้อที่น่าสงสัย พร้อมเลขบรรทัด ยังไม่ต้องแก้โค้ด
+ฉันจะไปตรวจซ้ำเอง</code></pre></div>
+
+      <h3>แบบฟอร์มผลตรวจ</h3>
+      <p>เลือกผลและใส่หลักฐานทุกข้อ เช่น "ได้ 404 ตามภาพ" หรือ "บรรทัด 72" แล้วกดสร้างผลตรวจ ข้อมูลที่กรอกจะจำไว้ในเบราว์เซอร์เครื่องนี้</p>
+      <form class="exit review" id="review-form" novalidate>
+        <div class="who">
+          <label>ผู้ตรวจ (ชื่อ เลขที่)<input type="text" name="reviewer"></label>
+          <label>เจ้าของงาน (ชื่อ เลขที่)<input type="text" name="author"></label>
+          <label>commit ที่ตรวจ<input type="text" name="commit" placeholder="เช่น a1b2c3d"></label>
+        </div>
+        <label class="full">ลิงก์ Repository ของเพื่อน<input type="url" name="repo" placeholder="https://github.com/ชื่อผู้ใช้/equipment-api"></label>
+        <div class="rv-list"></div>
+        <fieldset>
+          <legend>ข้อเสนอแนะถึงเจ้าของงาน (บอกว่าควรแก้อะไร ตรงไหน)</legend>
+          <textarea name="suggest" rows="3"></textarea>
+        </fieldset>
+        <fieldset>
+          <legend>การใช้ AI ช่วยตรวจ</legend>
+          <div class="fist">
+            <label><input type="radio" name="ai" value="ไม่ได้ใช้"> ไม่ได้ใช้</label>
+            <label><input type="radio" name="ai" value="ใช้"> ใช้</label>
+          </div>
+          <div class="ai-log">
+            <label class="full">ใช้ AI ตัวไหน และถามว่าอะไร<textarea name="ai_q" rows="2"></textarea></label>
+            <label class="full">AI บอกว่าอะไร<textarea name="ai_a" rows="2"></textarea></label>
+            <label class="full">เราตรวจซ้ำอย่างไร และ AI ถูกหรือผิด<textarea name="ai_v" rows="2"></textarea></label>
+          </div>
+        </fieldset>
+        <div class="row"><button class="btn" type="submit">สร้างผลตรวจ</button></div>
+        <p class="form-error" role="alert"></p>
+        <div class="exit-result" hidden></div>
+      </form>
+      <h3>เปิด Issue ใน Repository ของเพื่อน</h3>
+      <ol>
+        <li>กดปุ่ม <strong>เปิดหน้าสร้าง Issue</strong> หลังสร้างผลตรวจ หรือเข้า Repository ของเพื่อนแล้วกดแท็บ <strong>Issues</strong> → <strong>New issue</strong></li>
+        <li>หัวข้อ: <code>Peer Review JOB.05</code> แล้ววางผลตรวจที่คัดลอกไว้ในช่องรายละเอียด กด <strong>Create</strong></li>
+        <li>ถ้า Repository ของเพื่อนไม่มีแท็บ Issues ให้ส่งผลตรวจที่คัดลอกไว้ให้ครูตามช่องทางที่ครูกำหนดแทน</li>
+      </ol>
+      <h3>เกณฑ์ให้คะแนนการตรวจ (4 คะแนน)</h3>
+      <div class="table-scroll"><table>
+        <thead><tr><th>เกณฑ์</th><th class="num">คะแนน</th></tr></thead>
+        <tbody>
+          <tr><td>ตรวจครบทุกข้อ และทุกข้อมีหลักฐาน</td><td class="num">2</td></tr>
+          <tr><td>ผลตรวจตรงกับที่ครูสุ่มตรวจซ้ำ</td><td class="num">1</td></tr>
+          <tr><td>ถ้าใช้ AI: บันทึกครบ และพิสูจน์สิ่งที่ AI บอกแล้ว / ถ้าไม่ใช้: ข้อเสนอแนะชี้จุดได้ชัดเจน</td><td class="num">1</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="job">
+      <span class="stage-label">ส่งงาน</span>
+      <h2>JOB.05 ส่งงาน</h2>
+      <div class="job">
+        <div class="head"><h3>JOB.05 Equipment API with MySQL</h3><span class="pts">20 คะแนน</span></div>
+        <p>เปลี่ยนทุก Endpoint ให้ใช้ MySQL แทน Array โดย URL, Status Code และ JSON เหมือน Week 3 แล้วตรวจงานเพื่อน 1 คน</p>
+        <h4>หลักฐานที่ต้องส่ง</h4>
+        <ul>
+          <li>ลิงก์ Repository ที่มี <code>db.js</code>, <code>test-db.js</code> และ <code>.env.example</code> <strong>ไม่มี</strong> <code>.env</code></li>
+          <li>ภาพผล <code>test-db.js</code> และภาพการทดสอบรวมข้อ 1 ถึง 7</li>
+          <li>ลิงก์ Issue ผลตรวจที่เราเปิดใน Repository ของเพื่อน</li>
+        </ul>
+        <div class="table-scroll"><table>
+          <thead><tr><th>เกณฑ์</th><th class="num">คะแนน</th></tr></thead>
+          <tbody>
+            <tr><td>เชื่อมต่อ, .env และ test-db.js</td><td class="num">3</td></tr>
+            <tr><td>R: GET ทั้งหมด กรอง count และ :id</td><td class="num">3</td></tr>
+            <tr><td>C: POST</td><td class="num">2</td></tr>
+            <tr><td>U: PATCH</td><td class="num">3</td></tr>
+            <tr><td>D: DELETE</td><td class="num">2</td></tr>
+            <tr><td>ค่าจากผู้ใช้เข้า SQL ผ่าน ? ทุกคำสั่ง</td><td class="num">1</td></tr>
+            <tr><td>ทดสอบรวม 7 ข้อ, README และ Git (ไม่มี .env)</td><td class="num">2</td></tr>
+            <tr><td>การตรวจงานเพื่อน</td><td class="num">4</td></tr>
+          </tbody>
+          <tfoot><tr><td>รวม</td><td class="num">20</td></tr></tfoot>
+        </table></div>
+        <p>ข้อที่เพื่อนตรวจว่าไม่ผ่าน แก้ได้ก่อนครูยืนยันผล คะแนนนับจากงานหลังแก้ ถ้า <code>.env</code> ขึ้น GitHub เกณฑ์ข้อทดสอบรวมได้ 0</p>
+      </div>
+    </section>
+
+    <section id="fix">
+      <h2>แก้ปัญหาที่พบบ่อย</h2>
+      <p>ข้อความเหล่านี้ขึ้นใน Terminal</p>
+      <details class="reveal"><summary>node: .env: not found</summary>
+        <p>ไม่มีไฟล์ <code>.env</code> หรืออยู่ผิดที่ ต้องอยู่โฟลเดอร์เดียวกับ <code>package.json</code> บน Windows ตรวจว่าไม่ได้กลายเป็น <code>.env.txt</code></p></details>
+      <details class="reveal"><summary>bad option: --env-file</summary>
+        <p>Node.js เก่ากว่า 20.6 ให้ติดตั้งรุ่น LTS ใหม่ แล้วปิด VS Code เปิดใหม่</p></details>
+      <details class="reveal"><summary>Cannot find module '.../db' imported from ...</summary>
+        <p>ลืม <code>.js</code> ต้องเป็น <code>import { pool } from './db.js';</code></p></details>
+      <details class="reveal"><summary>connect ECONNREFUSED 127.0.0.1:3306</summary>
+        <p>MySQL ไม่ได้ทำงาน Windows: Services → <code>MySQL84</code> → Start / macOS: System Settings → MySQL → Start</p></details>
+      <details class="reveal"><summary>Access denied for user 'lab'@'localhost' (using password: YES)</summary>
+        <p>รหัสผ่านใน <code>.env</code> ไม่ตรง ตรวจว่าไม่มีช่องว่างหรือเครื่องหมายคำพูด บันทึกไฟล์ แล้ว Ctrl + C รันใหม่ เพราะ <code>--watch</code> ไม่รีสตาร์ตให้เมื่อแก้ .env</p></details>
+      <details class="reveal"><summary>Server requested authentication using caching_sha2_password ...</summary>
+        <p>ใน <code>db.js</code> ยังไม่มี <code>allowPublicKeyRetrieval: true</code></p></details>
+      <details class="reveal"><summary>object is not iterable (cannot read property Symbol(Symbol.iterator))</summary>
+        <p>ลืม <code>await</code> หน้า <code>pool.query(...)</code></p></details>
+      <details class="reveal"><summary>SyntaxError: await is only valid in async functions</summary>
+        <p>ลืม <code>async</code> หน้า <code>(req, res) =&gt;</code></p></details>
+      <details class="reveal"><summary>ReferenceError: equipment is not defined</summary>
+        <p>ยังมี Route ที่ใช้ Array เดิม ค้นคำว่า <code>equipment.</code> ใน server.js แล้วเปลี่ยน Route นั้นตามตอนที่ 3</p></details>
+      <details class="reveal"><summary>Unknown column '...' in 'field list'</summary>
+        <p>ชื่อคอลัมน์ใน SQL สะกดผิด เทียบกับ <code>DESCRIBE equipment;</code></p></details>
+      <details class="reveal"><summary>ทดสอบรวมไม่ตรง เพราะข้อมูลไม่ใช่ 3 รายการตั้งต้น</summary>
+        <p>รัน <code>source database/schema.sql;</code> ใน MySQL ก่อนเริ่มใหม่</p></details>
+      <details class="reveal"><summary>git clone ขึ้น Repository not found</summary>
+        <p>ลิงก์ผิด หรือ Repository ของเพื่อนเป็น Private ให้เพื่อนส่งลิงก์จากหน้า Repository ใหม่ หรือแจ้งครู</p></details>
+      <details class="reveal"><summary>เผลอ push .env ขึ้น GitHub</summary>
+        <div class="code term"><pre><code>git rm --cached .env
+git commit -m "remove .env"
+git push</code></pre></div>
+        <p>รหัสผ่านยังอยู่ในประวัติ commit ให้แจ้งครู ในงานจริงต้องเปลี่ยนรหัสผ่านทันที</p></details>
+    </section>
+
+    <section id="exit">
+      <h2>Exit Ticket</h2>
+      <form class="exit" data-exit="week5" data-title="Week 5" data-form-url="" novalidate>
+        <div class="who">
+          <label>ชื่อ-สกุล<input type="text" name="name" autocomplete="name"></label>
+          <label>รหัสนักศึกษา<input type="text" name="sid" inputmode="numeric"></label>
+          <label>ห้อง<input type="text" name="room"></label>
+        </div>
+        <fieldset data-q>
+          <legend>1. ทำไมต้องใส่ await หน้า pool.query() ถ้าไม่ใส่จะได้อะไร?</legend>
+          <textarea name="q1" rows="3"></textarea>
+          <p class="hint box" hidden>แนวคำตอบ: MySQL เป็นอีกโปรแกรม ต้องรอผล ถ้าไม่ใส่ await จะได้ Promise { &lt;pending&gt; } ซึ่งยังไม่ใช่ข้อมูล</p>
+        </fieldset>
+        <fieldset data-q>
+          <legend>2. ทำไมต้องส่งค่าจากผู้ใช้เข้า SQL ด้วย ? แทนการต่อข้อความด้วย +?</legend>
+          <textarea name="q2" rows="3"></textarea>
+          <p class="hint box" hidden>แนวคำตอบ: ป้องกัน SQL Injection ถ้าต่อข้อความ ผู้ใช้พิมพ์ SQL ปนเข้ามาได้ เช่น x' OR '1'='1 ได้ข้อมูลทุกแถว ส่วน ? ทำให้ MySQL มองค่าเป็นข้อมูลเสมอ</p>
+        </fieldset>
+        <fieldset data-q>
+          <legend>3. ทำไมข้อ 7 ของการทดสอบรวมได้ผลต่างจาก Week 3?</legend>
+          <textarea name="q3" rows="3"></textarea>
+          <p class="hint box" hidden>แนวคำตอบ: Week 3 ข้อมูลอยู่ใน Array ในหน่วยความจำ รีสตาร์ตแล้วหาย Week 5 อยู่ใน MySQL บนดิสก์ จึงยังเป็น 2</p>
+        </fieldset>
+        <fieldset data-q>
+          <legend>4. ตอนตรวจงานเพื่อน ถ้า AI บอกว่าโค้ดของเพื่อนผิด เราต้องทำอะไรก่อนเขียนลงผลตรวจ?</legend>
+          <textarea name="q4" rows="3"></textarea>
+          <p class="hint box" hidden>แนวคำตอบ: พิสูจน์ก่อนว่าจริงไหม ด้วยการรันทดสอบหรือชี้บรรทัดในโค้ดเอง แล้วตัดสินจากหลักฐาน และบันทึกว่า AI ถูกหรือผิด</p>
+        </fieldset>
+        <fieldset>
+          <legend>ยังสงสัยหรือติดตรงไหน (ไม่บังคับ)</legend>
+          <textarea name="muddy" rows="2"></textarea>
+        </fieldset>
+        <fieldset>
+          <legend>มั่นใจแค่ไหนว่าทำ JOB.05 เองได้ (1 = ยังไม่ได้เลย, 5 = สอนเพื่อนได้)</legend>
+          <div class="fist">
+            <label><input type="radio" name="fist" value="1"> 1</label>
+            <label><input type="radio" name="fist" value="2"> 2</label>
+            <label><input type="radio" name="fist" value="3"> 3</label>
+            <label><input type="radio" name="fist" value="4"> 4</label>
+            <label><input type="radio" name="fist" value="5"> 5</label>
+          </div>
+        </fieldset>
+        <div class="row"><button class="btn" type="submit">สรุปคำตอบ</button></div>
+        <p class="form-error" role="alert"></p>
+        <div class="exit-result" hidden></div>
+      </form>
+    </section>
+
+    <nav class="next" aria-label="บทถัดไป">
+      <a href="week4.html"><small>บทก่อนหน้า</small>Week 4 Data That Stays</a>
+      <a href="index.html"><small>กลับ</small>หน้าแรก</a>
+    </nav>
+  </main>
+</div>
+
+<footer><p>31901-2005 การพัฒนาซอฟต์แวร์ด้วยเทคโนโลยี Back-End · แผนกวิชาเทคโนโลยีสารสนเทศ วิทยาลัยเทคนิคเลย</p></footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

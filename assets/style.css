@@ -279,3 +279,15 @@ table.mini tr.new td{background:var(--mint-100)}
   .weeknav::-webkit-scrollbar{display:none}
   .weeknav a{white-space:nowrap;flex:none}
 }
+
+/* ---------- week 5: peer review form ---------- */
+.exit label.full{display:flex;flex-direction:column;font-size:14px;color:var(--ink-2);margin:10px 0}
+.exit label.full input,.exit label.full textarea{width:100%;margin-top:2px}
+.rv-group{font-family:"Mitr";font-size:16px;color:var(--mint-700);margin:20px 0 6px}
+.rv-item{border:1px solid var(--line);border-radius:var(--r-m);padding:10px 14px;margin:8px 0;background:var(--paper)}
+.rv-item .rv-q{margin:0 0 6px;font-weight:400}
+.rv-item .rv-q b{font-family:"JetBrains Mono",monospace;color:var(--mint-700);margin-right:6px}
+.rv-item .fist{margin-bottom:6px}
+.rv-item input[type=text]{width:100%}
+.rv-item.missing{border-color:var(--bad)}
+.ai-log[hidden]{display:none}

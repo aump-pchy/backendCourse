@@ -31,6 +31,10 @@
   </svg>`;
   $$("[data-mascot]").forEach(el => { el.outerHTML = CHAOKUAY; });
 
+  // ---------- แถบสัปดาห์บนมือถือ: เลื่อนให้เห็นสัปดาห์ปัจจุบัน ----------
+  const curWeek = $('.weeknav [aria-current="page"]');
+  if (curWeek) { const nav = curWeek.parentElement; if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = curWeek.offsetLeft - nav.offsetLeft - 8; }
+
   // ---------- โหมดมืด ----------
   const root = document.documentElement;
   const savedTheme = store.get("theme", null);
@@ -298,6 +302,149 @@
     render();
   }
 
+  // ---------- Week 5: ใส่ await กับไม่ใส่ ----------
+  const aw = $("#await-lab");
+  if (aw) {
+    const CODE = {
+      no: "const result = pool.execute('SELECT COUNT(*) AS total FROM equipment');\nconsole.log(result);",
+      yes: "const [rows] = await pool.execute('SELECT COUNT(*) AS total FROM equipment');\nconsole.log(rows);"
+    };
+    const OUT = {
+      no: "Promise { <pending> }\n\nได้แค่บัตรคิว ยังไม่ใช่ข้อมูล ถ้าเอาไปใช้ต่อเลย เช่น const [rows] = ... จะ error\nobject is not iterable",
+      yes: "[ { total: 3 } ]\n\nรอจน MySQL ตอบกลับ จึงได้ข้อมูลจริง"
+    };
+    $$("[data-await]", aw).forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.await;
+      $(".a-code", aw).textContent = CODE[k];
+      $(".a-out", aw).textContent = OUT[k];
+    }));
+  }
+
+  // ---------- Week 5: SQL Injection ----------
+  const ij = $("#inject-lab");
+  if (ij) {
+    const rows = [
+      { id: 101, category: "computer" }, { id: 102, category: "display" }, { id: 103, category: "computer" }
+    ];
+    const input = $("input", ij);
+    const show = () => {
+      const v = input.value;
+      const bad = "SELECT * FROM equipment WHERE category = '" + v + "'";
+      $(".i-bad-sql", ij).textContent = bad;
+      $(".i-good-sql", ij).textContent = "SELECT * FROM equipment WHERE category = ?\nค่าที่ส่งแยก: [" + JSON.stringify(v) + "]";
+      // จำลองเฉพาะรูปแบบ ' OR 'a'='a ที่ใช้สอน ส่วนค่าอื่นเทียบตรงตัว
+      const inj = /'\s*or\s*'([^']*)'\s*=\s*'([^']*)$/i.exec(v);
+      let badRows;
+      if (inj) badRows = inj[1] === inj[2] ? rows.length : rows.filter(r => r.category.toLowerCase() === v.split("'")[0].toLowerCase()).length;
+      else if (v.includes("'")) badRows = null;
+      else badRows = rows.filter(r => r.category.toLowerCase() === v.trim().toLowerCase()).length;
+      const goodRows = rows.filter(r => r.category.toLowerCase() === v.trim().toLowerCase()).length;
+      const bm = $(".i-bad-msg", ij), gm = $(".i-good-msg", ij);
+      bm.textContent = badRows === null ? "ERROR 1064 SQL ผิดรูปแบบ เพราะ ' ของผู้ใช้ไปปิดข้อความของเรา" : `${badRows} rows in set` + (inj && badRows === rows.length ? " · ข้อมูลหลุดทุกแถว" : "");
+      bm.className = "m-msg i-bad-msg " + (badRows === null || (inj && badRows === rows.length) ? "bad" : "ok");
+      gm.textContent = `${goodRows} rows in set` + (v.includes("'") ? " · มองทั้งก้อนเป็นข้อความธรรมดา" : "");
+      gm.className = "m-msg i-good-msg ok";
+    };
+    $("[data-inj=run]", ij).addEventListener("click", show);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") show(); });
+    $$("[data-inj-v]", ij).forEach(b => b.addEventListener("click", () => { input.value = b.dataset.injV; show(); }));
+    show();
+  }
+
+  // ---------- Week 5: แบบฟอร์มตรวจงานเพื่อน ----------
+  const rf = $("#review-form");
+  if (rf) {
+    const CRITERIA = [
+      ["ทดสอบการทำงาน (รันบนเครื่องตัวเองหลัง source database/schema.sql;)", [
+        ["T1", "node --env-file=.env test-db.js แสดงข้อมูล 3 แถว"],
+        ["T2", "GET /api/equipment ได้ 3 รายการ และ ?category=computer ได้ 2 รายการ"],
+        ["T3", "GET /api/equipment/101 ได้ 200, /abc ได้ 400, /9999 ได้ 404"],
+        ["T4", "POST ข้อมูลถูกได้ 201 พร้อม id 104 และ quantity \"3\" ได้ 400"],
+        ["T5", "PATCH 101 {\"quantity\":8} ได้ 200, {\"quantity\":-1} ได้ 400 และค่าไม่เปลี่ยน, ID 9999 ได้ 404"],
+        ["T6", "DELETE 102 ได้ 200 และลบซ้ำได้ 404"],
+        ["T7", "รีสตาร์ต Server แล้ว /api/equipment/count ได้ค่าเดิม"]
+      ]],
+      ["อ่านโค้ด (เปิด server.js ของเพื่อน)", [
+        ["C1", "ทุก pool.query มี await และ Route นั้นมี async"],
+        ["C2", "ค่าจากผู้ใช้เข้า SQL ผ่าน ? ทุกคำสั่ง ไม่มี + หรือ ${} ต่อค่าเข้า SQL"],
+        ["C3", "UPDATE และ DELETE มี WHERE id = ?"],
+        ["C4", "ไม่มี Array equipment และ nextId เหลือใน server.js"]
+      ]],
+      ["Git และ README (ดูบนหน้า GitHub)", [
+        ["G1", "ไม่มี .env บน GitHub และมี .env.example ที่ไม่มีรหัสผ่าน"],
+        ["G2", "ทำตาม README แล้วติดตั้งและรันได้"]
+      ]]
+    ];
+    const VERDICT = { pass: "✅ ผ่าน", fail: "❌ ไม่ผ่าน", na: "⚠️ ตรวจไม่ได้" };
+    const list = $(".rv-list", rf);
+    list.innerHTML = CRITERIA.map(([g, items]) => `<h4 class="rv-group">${esc(g)}</h4>` + items.map(([id, text]) =>
+      `<div class="rv-item" data-id="${id}"><p class="rv-q"><b>${id}</b>${esc(text)}</p>
+        <div class="fist">${Object.entries(VERDICT).map(([v, l]) => `<label><input type="radio" name="v_${id}" value="${v}"> ${l.split(" ")[1]}</label>`).join("")}</div>
+        <input type="text" name="e_${id}" placeholder="หลักฐาน เช่น ได้ 404 ตามภาพ หรือ บรรทัด 72" aria-label="หลักฐานข้อ ${id}"></div>`).join("")).join("");
+    const aiLog = $(".ai-log", rf);
+    const syncAi = () => { const v = $("input[name=ai]:checked", rf); aiLog.hidden = !(v && v.value === "ใช้"); };
+    const KEY = "review:week5";
+    const saved = store.get(KEY, {});
+    Array.from(rf.elements).forEach(el => {
+      if (!el.name || !(el.name in saved)) return;
+      if (el.type === "radio") el.checked = saved[el.name] === el.value; else el.value = saved[el.name];
+    });
+    syncAi();
+    rf.addEventListener("input", () => {
+      const st = {};
+      Array.from(rf.elements).forEach(el => { if (!el.name) return; if (el.type === "radio") { if (el.checked) st[el.name] = el.value; } else st[el.name] = el.value; });
+      store.set(KEY, st); syncAi();
+    });
+    const cell = v => String(v).replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ").trim();
+    rf.addEventListener("submit", e => {
+      e.preventDefault();
+      const err = $(".form-error", rf), out = $(".exit-result", rf), f = rf.elements;
+      err.textContent = ""; $$(".rv-item", rf).forEach(x => x.classList.remove("missing"));
+      const reviewer = f.reviewer.value.trim(), author = f.author.value.trim(), repo = f.repo.value.trim(), commit = f.commit.value.trim();
+      if (!reviewer || !author || !repo) { err.textContent = "ใส่ชื่อผู้ตรวจ เจ้าของงาน และลิงก์ Repository ก่อน"; return; }
+      const rows = [], missing = [];
+      CRITERIA.forEach(([, items]) => items.forEach(([id, text]) => {
+        const v = $(`input[name=v_${id}]:checked`, rf), ev = f["e_" + id].value.trim();
+        if (!v || !ev) { missing.push(id); $(`.rv-item[data-id=${id}]`, rf).classList.add("missing"); }
+        rows.push({ id, text, v: v ? v.value : "", ev });
+      }));
+      if (missing.length) { err.textContent = `ยังไม่ได้เลือกผลหรือใส่หลักฐาน: ${missing.join(", ")}`; $(`.rv-item[data-id=${missing[0]}]`, rf).scrollIntoView({ block: "center" }); return; }
+      const ai = $("input[name=ai]:checked", rf);
+      if (!ai) { err.textContent = "เลือกว่าใช้ AI ช่วยตรวจหรือไม่"; return; }
+      if (ai.value === "ใช้" && (!f.ai_q.value.trim() || !f.ai_a.value.trim() || !f.ai_v.value.trim())) { err.textContent = "ใช้ AI แล้ว ต้องบันทึกให้ครบ 3 ช่อง โดยเฉพาะการตรวจซ้ำ"; return; }
+      const passed = rows.filter(r => r.v === "pass").length;
+      const md = [
+        "## Peer Review JOB.05", "",
+        "| | |", "|---|---|",
+        `| ผู้ตรวจ | ${cell(reviewer)} |`, `| เจ้าของงาน | ${cell(author)} |`,
+        `| Repository | ${cell(repo)} |`, `| commit ที่ตรวจ | ${cell(commit || "-")} |`,
+        `| วันที่ตรวจ | ${new Date().toLocaleDateString("th-TH")} |`, "",
+        `### ผลการตรวจ (ผ่าน ${passed}/${rows.length})`, "",
+        "| ข้อ | เกณฑ์ | ผล | หลักฐาน |", "|---|---|---|---|",
+        ...rows.map(r => `| ${r.id} | ${cell(r.text)} | ${VERDICT[r.v]} | ${cell(r.ev)} |`), "",
+        "### ข้อเสนอแนะ", "", f.suggest.value.trim() || "-", "",
+        "### การใช้ AI ช่วยตรวจ", "",
+        ai.value === "ใช้"
+          ? [`- ใช้ AI: ${cell(f.ai_q.value)}`, `- AI บอกว่า: ${cell(f.ai_a.value)}`, `- ตรวจซ้ำและผล: ${cell(f.ai_v.value)}`].join("\n")
+          : "- ไม่ได้ใช้", "",
+        "### สำหรับเจ้าของงานและครู", "",
+        "- [ ] เจ้าของงานแก้ข้อที่ไม่ผ่านแล้ว (ใส่ลิงก์ commit ในคอมเมนต์)",
+        "- [ ] ครูสุ่มตรวจซ้ำและยืนยันผล"
+      ].join("\n");
+      const m = /github\.com\/([^/\s]+)\/([^/\s#?]+)/i.exec(repo);
+      const issueUrl = m ? `https://github.com/${m[1]}/${m[2].replace(/\.git$/, "")}/issues/new?title=${encodeURIComponent("Peer Review JOB.05")}` : "";
+      out.hidden = false;
+      out.innerHTML = `<p>ผ่าน ${passed} จาก ${rows.length} ข้อ ทำ 2 ขั้น: <strong>1.</strong> กดคัดลอกผลตรวจ <strong>2.</strong> กดเปิดหน้าสร้าง Issue แล้ววางในช่องรายละเอียด (Ctrl/Cmd + V) กด Create</p>
+        <div class="code" data-nocopy><pre>${esc(md)}</pre></div>
+        <div class="row"><button type="button" class="btn" data-copy-md>1. คัดลอกผลตรวจ</button>
+        ${issueUrl ? `<a class="btn ghost" href="${esc(issueUrl)}" target="_blank" rel="noopener">2. เปิดหน้าสร้าง Issue</a>` : '<span class="form-error">ลิงก์ Repository ไม่ใช่ลิงก์ GitHub ตรวจลิงก์อีกครั้ง</span>'}</div>`;
+      $("[data-copy-md]", out).addEventListener("click", async ev => {
+        try { await navigator.clipboard.writeText(md); ev.target.textContent = "คัดลอกแล้ว"; } catch (x) { ev.target.textContent = "คัดลอกจากกล่องด้านบนแทน"; }
+      });
+      out.scrollIntoView({ block: "nearest" });
+    });
+  }
+
   // ---------- API จำลอง (ทำงานตามโค้ดในบทเรียน) ----------
   $$("[data-sim]").forEach(sim => {
     const level = +sim.dataset.sim;
@@ -318,7 +465,11 @@
     const json = (status, body) => ({ status, type: "application/json; charset=utf-8", body: JSON.stringify(body, null, 2) });
     const text = (status, body, note) => ({ status, type: "text/html; charset=utf-8", body, note });
 
-    const showData = () => { dataEl.textContent = `const equipment = ${JSON.stringify(equipment, null, 2)}` + (level >= 2 ? `\nnextId = ${nextId}` : ""); };
+    const showData = () => {
+      dataEl.textContent = level >= 5
+        ? `SELECT id, name, category, quantity FROM equipment;\n\n` + (equipment.map(e => `${e.id} | ${e.name} | ${e.category} | ${e.quantity}`).join("\n") || "Empty set") + `\n\nAUTO_INCREMENT ถัดไป = ${nextId}`
+        : `const equipment = ${JSON.stringify(equipment, null, 2)}` + (level >= 2 ? `\nnextId = ${nextId}` : "");
+    };
 
     const handle = (method, raw, rawBody) => {
       let u;
@@ -340,6 +491,11 @@
       if (method === "GET" && path === "/") return text(200, "Hello, Backend!");
       if (method === "GET" && path === "/api/health") return json(200, { status: "ok" });
       if (method === "GET" && path === "/api/equipment") {
+        if (level >= 5) {
+          if (!query.category) return json(200, equipment);
+          const c = String(query.category).toLowerCase();
+          return json(200, equipment.filter(e => e.category.toLowerCase() === c));
+        }
         if (level >= 2 && query.category !== undefined) {
           if (!str(query.category)) return json(400, { message: "category ต้องเป็นข้อความที่ไม่ว่าง" });
           const c = query.category.trim().toLowerCase();
@@ -348,10 +504,12 @@
         return json(200, equipment);
       }
       if (method === "GET" && path === "/api/equipment/count") return json(200, { total: equipment.length });
+      if (level >= 5 && method === "GET" && path === "/api/health/db") return json(200, { status: "ok", database: "connected" });
 
       const m = path.match(/^\/api\/equipment\/([^/]+)$/);
       if (level >= 2 && m && (method === "GET" || (level >= 3 && (method === "PATCH" || method === "DELETE")))) {
-        const id = parseId(decodeURIComponent(m[1]));
+        const raw = decodeURIComponent(m[1]);
+        const id = level >= 5 ? (Number.isInteger(Number(raw)) && Number(raw) > 0 ? Number(raw) : null) : parseId(raw);
         if (id === null) return json(400, { message: "ID ต้องเป็นจำนวนเต็มบวก" });
         const index = equipment.findIndex(e => e.id === id);
         if (index === -1) return json(404, { message: `ไม่พบอุปกรณ์ ID ${id}` });
@@ -362,6 +520,15 @@
           return json(200, { message: `ลบอุปกรณ์ ID ${id} แล้ว`, deleted });
         }
         // PATCH
+        if (level >= 5) {
+          const { name, category, quantity } = body ?? {};
+          if (name === undefined && category === undefined && quantity === undefined) return json(400, { message: "ต้องส่งอย่างน้อย 1 ฟิลด์: name, category หรือ quantity" });
+          if (quantity !== undefined && (!Number.isInteger(quantity) || quantity < 0)) return json(400, { message: "quantity ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป" });
+          if (name !== undefined) item.name = name;
+          if (category !== undefined) item.category = category;
+          if (quantity !== undefined) item.quantity = quantity;
+          return json(200, item);
+        }
         if (!plain(body)) return json(400, { message: "Body ต้องเป็น JSON Object" });
         const keys = Object.keys(body);
         if (keys.length === 0) return json(400, { message: "ต้องส่งอย่างน้อย 1 ฟิลด์: name, category หรือ quantity" });
@@ -374,6 +541,14 @@
         if (has(body, "category")) item.category = body.category.trim();
         if (has(body, "quantity")) item.quantity = body.quantity;
         return json(200, item);
+      }
+      if (level >= 5 && method === "POST" && path === "/api/equipment") {
+        const { name, category, quantity } = body ?? {};
+        if (!name || !category || quantity === undefined) return json(400, { message: "กรุณาส่ง name, category และ quantity ให้ครบ" });
+        if (!Number.isInteger(quantity) || quantity < 0) return json(400, { message: "quantity ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป" });
+        const created = { id: nextId++, name, category, quantity };
+        equipment.push(created);
+        return json(201, created);
       }
       if (level >= 2 && method === "POST" && path === "/api/equipment") {
         if (!plain(body)) return json(400, { message: "Body ต้องเป็น JSON Object" });
@@ -395,9 +570,20 @@
       resEl.innerHTML = `<span class="${cls}">${r.status} ${NAMES[r.status] || ""}</span>\n<span class="dim">Content-Type: ${r.type}</span>\n\n${esc(r.body)}` + (r.note ? `\n\n<span class="dim">(${esc(r.note)})</span>` : "");
       showData();
     });
+    const persist = sim.hasAttribute("data-persist");
     $(".restart", sim).addEventListener("click", () => {
+      if (persist) {
+        showData();
+        resEl.innerHTML = '<span class="dim">รีสตาร์ต Server แล้ว ข้อมูลอยู่ใน MySQL จึงยังอยู่ครบ</span>';
+        return;
+      }
       equipment = seed(); nextId = 104; showData();
       resEl.innerHTML = '<span class="dim">รีสตาร์ต Server แล้ว ข้อมูลกลับเป็น 3 รายการตั้งต้น</span>';
+    });
+    const resetDb = $(".resetdb", sim);
+    if (resetDb) resetDb.addEventListener("click", () => {
+      equipment = seed(); nextId = 104; showData();
+      resEl.innerHTML = '<span class="dim">source database/schema.sql; แล้ว ตารางกลับเป็น 3 รายการตั้งต้น</span>';
     });
     $$(".presets button", sim).forEach(p => p.addEventListener("click", () => {
       mEl.value = p.dataset.m; uEl.value = p.dataset.u; if (bEl) bEl.value = p.dataset.b || "";
